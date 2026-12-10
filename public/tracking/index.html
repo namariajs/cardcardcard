@@ -265,6 +265,10 @@ a{color:var(--p)}
 /* ---------- card detail ---------- */
 .hero{height:330px;background:radial-gradient(circle at 50% 45%,#e7defd 0,var(--bg) 72%);display:grid;place-items:center;position:relative;flex:none}
 .hero img{max-width:190px;max-height:260px;border-radius:24px;box-shadow:0 16px 34px rgba(125,107,196,.35);cursor:zoom-in;display:block}
+.card3d{perspective:1000px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.c3in{position:relative;transform-style:preserve-3d;will-change:transform}
+.c3in img{backface-visibility:hidden;-webkit-backface-visibility:hidden;-webkit-user-drag:none}
+.c3in img.b{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:rotateY(180deg)}
 .hero .noimg{width:170px;aspect-ratio:3/4;border-radius:24px;background:#efeaf9;display:grid;place-items:center;font-size:44px;color:#b7a9e6}
 .hbar{position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between}
 .hbar>div{display:flex;gap:10px}
@@ -555,7 +559,7 @@ function reminders(){
     if(i.status==='inter' && sd && daysSince(sd) >= st.transit) R.push({i, txt:`Em envio inter há ${daysSince(sd)} dias`});
     if(i.status==='gom' && sd && daysSince(sd) >= st.gom) R.push({i, txt:`Na GOM/Seller há ${daysSince(sd)} dias`});
     if(i.status==='sent' && sd && daysSince(sd) >= st.sent) R.push({i, txt:`A caminho há ${daysSince(sd)} dias`});
-    if(i.dueDate && !i.priceUnknown){
+    if(i.dueDate && !i.priceUnknown && i.status!=='received'){
       const c = itemCost(i);
       if(c.paid + 0.01 < c.base){
         const d = -daysSince(i.dueDate);
@@ -958,7 +962,7 @@ function itemDetail(id){
   const pct = c.total>0 ? Math.min(100, c.paidAll/c.total*100) : 0;
   const itemPaid = !i.priceUnknown && c.base>0 && c.paid+0.01 >= c.base;
   modal('', `
-    <div class="hero"><div class="hbar"><button data-x aria-label="Voltar">${ic('chevron-left')}</button><div>${wish?`<button id="dFav" class="${i.fav?'on':''}" aria-label="Prio">${ic('heart')}</button>`:''}<button id="dEdit" aria-label="Editar">${ic('pencil')}</button></div></div>${i.photo?`<img src="${i.photo}" alt="" data-view id="dImg">`:`<div class="noimg">${TYPE_ICON[i.type]}</div>`}${i.photo && i.photos?.[0] ? `<button type="button" class="flipb" id="dFlip">${ic('refresh-cw')} <span>Ver verso</span></button>` : ''}</div>
+    <div class="hero"><div class="hbar"><button data-x aria-label="Voltar">${ic('chevron-left')}</button><div>${wish?`<button id="dFav" class="${i.fav?'on':''}" aria-label="Prio">${ic('heart')}</button>`:''}<button id="dEdit" aria-label="Editar">${ic('pencil')}</button></div></div>${i.photo && i.photos?.[0] ? `<div class="card3d" id="c3"><div class="c3in" id="c3in"><img class="f" src="${i.photo}" alt=""><img class="b" src="${i.photos[0]}" alt=""></div></div>` : i.photo?`<img src="${i.photo}" alt="" data-view>`:`<div class="noimg">${TYPE_ICON[i.type]}</div>`}${i.photo && i.photos?.[0] ? `<button type="button" class="flipb" id="dFlip">${ic('refresh-cw')} <span>Ver verso</span></button>` : ''}</div>
     <div class="dn"><h2 class="serif">${esc(itemTitle(i))}</h2><div>${esc((i.name ? [i.idol, i.group, i.title, i.version] : i.version ? [i.idol, i.group, i.title] : [i.idol?i.group:'', i.title]).filter(Boolean).join(' · ') || TYPES[i.type])}</div></div>
     <div id="dStatus">${statusPicker(i.status, ship)}</div>
     ${!showTicket ? '' : `<div class="ticket"><div class="l">
@@ -967,7 +971,7 @@ function itemDetail(id){
         ${have ? '' : `<div>De<b>${g?.country ? flagImg(g.country)+`<span class="t${COUNTRIES[g.country].length>9?' sm':''}">${COUNTRIES[g.country]}</span>` : '—'}</b></div>`}</div>
       <div class="r"><div>${tR}</div></div></div>`}
     <div class="dpills">${pills.join('')}</div>
-    ${have ? `<button type="button" class="togb" id="costTog">${ic('wallet')}<span class="sp">Ver detalhes da compra</span>${c.owed>0.009?`<span class="due">falta ${brl(c.owed)}</span>`:''}${ic('chevron-down')}</button><div id="costWrap" class="hidden">
+    ${have ? `<button type="button" class="togb" id="costTog">${ic('wallet')}<span class="sp">Ver detalhes da compra</span>${ic('chevron-down')}</button><div id="costWrap" class="hidden">
       ${showTicket ? `<div class="dbox">
         <div class="row"><span>Comprado em</span><b>${i.dateUnknown ? 'não lembro' : (fmtDate(i.date) || '—')}</b></div>
         <div class="row"><span>De</span><b>${g?.country ? flagImg(g.country)+' '+COUNTRIES[g.country] : '—'}</b></div>
@@ -980,7 +984,7 @@ function itemDetail(id){
     ${i.notes ? `<div class="notes"><span>Notas</span>${esc(i.notes)}</div>` : ''}
     ${c.pays.length ? `<div class="sec-h"><h3>Pagamentos</h3></div><div class="payl" style="margin-top:8px">${c.pays.map(payRow).join('')}</div>` : ''}
     ${have ? '</div>' : ''}
-    <div class="btns pad">${wish || (have && itemPaid) ? '' : itemPaid ? `<button class="btn mint" id="dPay" disabled style="opacity:.75">Pago ${ic('check')}</button>` : `<button class="btn mint" id="dPay">${ic('check')} Pago</button>`}<button class="btn danger" id="dDel">Excluir</button></div>`, m => {
+    <div class="btns pad">${wish || have ? '' : itemPaid ? `<button class="btn mint" id="dPay" disabled style="opacity:.75">Pago ${ic('check')}</button>` : `<button class="btn mint" id="dPay">${ic('check')} Pago</button>`}<button class="btn danger" id="dDel">Excluir</button></div>`, m => {
       m.querySelector('#dStatus').onclick = e => {
         const next = pickedStatus(e, i.status);
         if(!next || next===i.status) return;
@@ -992,8 +996,21 @@ function itemDetail(id){
       m.querySelectorAll('[data-setfee]').forEach(b => b.onclick = async () => { const k = b.dataset.setfee;
         const v = await askInput(CATS[k], 'Quanto custa? (R$)', {type:'number', placeholder:'0,00'}); if(v===null || v==='') return;
         setCharge(i, k, +String(v).replace(',','.')); });
-      m.querySelector('#dFlip')?.addEventListener('click', e => { const im = m.querySelector('#dImg'), back = e.currentTarget.dataset.b !== '1';
-        e.currentTarget.dataset.b = back ? '1' : ''; im.setAttribute('src', back ? i.photos[0] : i.photo); e.currentTarget.querySelector('span').textContent = back ? 'Ver frente' : 'Ver verso'; });
+      const c3 = m.querySelector('#c3');
+      if(c3){
+        const inn = m.querySelector('#c3in'), lab = m.querySelector('#dFlip span');
+        let ang = 0, drag = null, dragged = false;
+        const side = () => (((Math.round(ang/180) % 2) + 2) % 2) === 1;   // true = verso
+        const put = (anim) => { inn.style.transition = anim ? 'transform 1.1s cubic-bezier(.45,.05,.25,1)' : 'none'; inn.style.transform = `rotateY(${ang}deg)`; lab.textContent = side() ? 'Ver frente' : 'Ver verso'; };
+        m.querySelector('#dFlip').addEventListener('click', () => { ang = (Math.round(ang/180) + 1) * 180; put(true); });
+        c3.addEventListener('pointerdown', e => { drag = {x:e.clientX, a:ang, id:e.pointerId}; dragged = false; });
+        c3.addEventListener('pointermove', e => { if(!drag || e.pointerId!==drag.id) return; const dx = e.clientX - drag.x;
+          if(!dragged && Math.abs(dx) > 6){ dragged = true; try{ c3.setPointerCapture(e.pointerId); }catch(_){} }
+          if(dragged){ ang = drag.a + dx*0.75; put(false); } });
+        const end = e => { if(!drag) return; drag = null; if(dragged){ ang = Math.round(ang/180)*180; put(true); } };
+        c3.addEventListener('pointerup', end); c3.addEventListener('pointercancel', end);
+        c3.addEventListener('click', () => { if(dragged){ dragged = false; return; } const im = inn.querySelector(side() ? 'img.b' : 'img.f'); if(im.src) viewImage(im.src); });
+      }
       m.querySelector('#costTog')?.addEventListener('click', e => { const w = m.querySelector('#costWrap'), open = w.classList.toggle('hidden'); e.currentTarget.querySelector('.sp').textContent = open ? 'Ver detalhes da compra' : 'Esconder detalhes da compra'; e.currentTarget.lastElementChild.style.transform = open ? '' : 'rotate(180deg)'; });
       m.querySelectorAll('[data-editfee]').forEach(b => b.onclick = async () => { const k = b.dataset.editfee;
         const v = await askInput(CATS[k], 'Quanto custa? (R$)', {type:'number', value:String(c.charge[k]||'')}); if(v===null || v==='') return;
@@ -1340,7 +1357,7 @@ function renderResumo(){
 function owedList(){
   const rows = [];
   for(const i of S.items){
-    if(!isOwned(i) || (i.source && i.source!=='buy')) continue;
+    if(!isOwned(i) || i.status==='received' || (i.source && i.source!=='buy')) continue;   // na coleção = nada em aberto
     const c = itemCost(i), parts = [];
     if(!i.priceUnknown && c.base>0 && c.paid+0.01 < c.base) parts.push({k:'item', amount:c.base-c.paid});
     const exp = shipOf(i)==='nac' ? ['nacional'] : ['inter','taxa','nacional'];
@@ -1411,7 +1428,7 @@ function drawSummary(){
   const owned = S.items.filter(isOwned);
   const sum = ps => ps.reduce((s,p)=>s+(+p.amount||0),0);
   const paid = sum(S.payments), fees = sum(S.payments.filter(p=>['inter','taxa','nacional'].includes(p.category)));
-  const owed = owned.reduce((s,i)=>s+itemCost(i).owed,0);
+  const owed = owned.filter(i => i.status!=='received').reduce((s,i)=>s+itemCost(i).owed,0);
   const nWish = S.items.filter(i=>!isOwned(i)).length;
   const nWay = owned.filter(i => PENDING.includes(grpOf(i.status).k)).length;
   const nHave = owned.filter(i => i.status==='received').reduce((s,i)=>s+(+i.qty||1),0);
@@ -1488,7 +1505,7 @@ function payForm(p, preset){
       const $m = s => m.querySelector(s);
       const drawChecks = () => {
         const gid = $m('#pg').value;
-        const list = S.items.filter(i => isOwned(i) && (!gid || i.gomId===gid || checked.has(i.id)));
+        const list = S.items.filter(i => isOwned(i) && (i.status!=='received' || checked.has(i.id)) && (!gid || i.gomId===gid || checked.has(i.id)));
         $m('#chk').innerHTML = list.length ? list.map(i=>`<label><input type="checkbox" value="${i.id}"${checked.has(i.id)?' checked':''}>${i.photo?`<img src="${i.photo}">`:'<span class="noimg"></span>'}<span><b>${esc(itemTitle(i))}</b> · ${TYPES[i.type]}<br><span class="hint">${esc([i.title,i.version].filter(Boolean).join(' · '))}</span></span></label>`).join('')
           : '<div class="hint" style="padding:12px">Nenhum item dessa GOM ainda.</div>';
       };

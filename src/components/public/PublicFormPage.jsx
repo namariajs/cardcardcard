@@ -104,7 +104,12 @@ export default function PublicFormPage() {
         receiptFileUrl = await uploadFormUpload(payment.receiptFile);
       }
 
-      const { data: submission, error: subError } = await supabase.from('form_submissions').insert({
+      // The id is generated here instead of read back with .select(): public
+      // visitors may INSERT into form_submissions but not SELECT from it (RLS),
+      // and asking for the inserted row back made every public submit fail.
+      const submissionId = crypto.randomUUID();
+      const { error: subError } = await supabase.from('form_submissions').insert({
+        id: submissionId,
         form_id: form.id,
         cadastro_id: cadastroId,
         payment_method: payment.method,
@@ -114,10 +119,10 @@ export default function PublicFormPage() {
         comments: payment.comments.trim(),
         agreed_to_terms: identity.agreedToTerms,
         joined_group: joinedGroup,
-      }).select().single();
+      });
       if (subError) throw subError;
 
-      const itemRows = buildSubmissionItems(formItems, selections).map((row) => ({ ...row, submission_id: submission.id }));
+      const itemRows = buildSubmissionItems(formItems, selections).map((row) => ({ ...row, submission_id: submissionId }));
       if (itemRows.length) {
         const { error: itemsError } = await supabase.from('form_submission_items').insert(itemRows);
         if (itemsError) throw itemsError;

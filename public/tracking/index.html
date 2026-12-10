@@ -1269,8 +1269,7 @@ function owedList(){
     if(!i.priceUnknown && c.base>0 && c.paid+0.01 < c.base) parts.push({k:'item', amount:c.base-c.paid});
     const exp = shipOf(i)==='nac' ? ['nacional'] : ['inter','taxa','nacional'];
     exp.forEach(k => { const ch = c.charge[k], pd = c.fees[k];
-      if(ch && pd+0.01 < ch) parts.push({k, amount: ch-pd});
-      else if(!ch && !pd && i.status!=='received') parts.push({k, unset:true}); });
+      if(ch && pd+0.01 < ch) parts.push({k, amount: ch-pd}); });
     if(parts.length) rows.push({i, parts});
   }
   return rows;

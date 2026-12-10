@@ -519,8 +519,8 @@ const grpOf = st => GROUPS.find(g => g.sts.includes(st)) || GROUPS[1];
 const gomById = id => S.goms.find(g=>g.id===id);
 const gomName = id => gomById(id)?.name || '—';
 const gomColor = g => { const ix = S.goms.indexOf(g); return GCOLORS[(ix<0 ? S.goms.length : ix) % GCOLORS.length]; };
-const itemTitle = i => i.idol || i.group || TYPES[i.type] || 'Item';
-const itemLabel = i => [i.idol||i.group, TYPES[i.type], i.title, i.version].filter(Boolean).join(' · ');
+const itemTitle = i => i.name || i.idol || i.group || TYPES[i.type] || 'Item';
+const itemLabel = i => [i.name, i.idol||i.group, TYPES[i.type], i.title, i.version].filter(Boolean).join(' · ');
 const avgRating = g => { const v = Object.values(g.rating||{}).filter(Boolean); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
 const waDigits = g => (g?.phone||'').replace(/\D/g,'');
 const groupMembers = g => S.members[g]?.length ? S.members[g] : uniq(S.items.filter(i=>i.group===g).map(i=>i.idol));
@@ -666,7 +666,7 @@ function filteredOwned(mode){
     (!F.type || i.type===F.type) && (!F.group || i.group===F.group) && (!F.idol || i.idol===F.idol) &&
     (!F.gom || i.gomId===F.gom) && (!F.status || grpOf(i.status).k===F.status) &&
     (!F.price || (F.price==='unknown') === !!i.priceUnknown) &&
-    (!q || [i.group,i.idol,i.title,i.version,i.notes,i.trackInter,i.trackBR,gomName(i.gomId),TYPES[i.type],STATUS[i.status]].join(' ').toLowerCase().includes(q)));
+    (!q || [i.name,i.group,i.idol,i.title,i.version,i.notes,i.trackInter,i.trackBR,gomName(i.gomId),TYPES[i.type],STATUS[i.status]].join(' ').toLowerCase().includes(q)));
   const sorters = {new:(a,b)=>(b.date||'').localeCompare(a.date||''), old:(a,b)=>(a.date||'').localeCompare(b.date||''),
     cost:(a,b)=>itemCost(b).total-itemCost(a).total, idol:(a,b)=>(a.idol||'~').localeCompare(b.idol||'~','pt-BR')};
   return list.sort(sorters[F.sort]);
@@ -891,7 +891,7 @@ function renderWish(){
     <div class="countline" id="wCount"></div><div id="wList"></div>`;
   const draw = () => {
     const q = norm(W.q);
-    const list = all.filter(i => (!W.type || i.type===W.type) && (!W.group || i.group===W.group) && (!W.idol || i.idol===W.idol) && (!q || [i.group,i.idol,i.title,i.version,i.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(!!b.fav - !!a.fav) || (b.date||'').localeCompare(a.date||''));
+    const list = all.filter(i => (!W.type || i.type===W.type) && (!W.group || i.group===W.group) && (!W.idol || i.idol===W.idol) && (!q || [i.name,i.group,i.idol,i.title,i.version,i.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(!!b.fav - !!a.fav) || (b.date||'').localeCompare(a.date||''));
     const nf = list.filter(i=>i.fav).length;
     $('#wCount').textContent = list.length ? `${plural(list.length,'item','itens')} na wishlist${nf?` · ${nf} prio`:''}` : '';
     $('#wList').innerHTML = list.length ? `<div class="ring">${list.map(ringCard).join('')}</div>`
@@ -959,7 +959,7 @@ function itemDetail(id){
   const itemPaid = !i.priceUnknown && c.base>0 && c.paid+0.01 >= c.base;
   modal('', `
     <div class="hero"><div class="hbar"><button data-x aria-label="Voltar">${ic('chevron-left')}</button><div>${wish?`<button id="dFav" class="${i.fav?'on':''}" aria-label="Prio">${ic('heart')}</button>`:''}<button id="dEdit" aria-label="Editar">${ic('pencil')}</button></div></div>${i.photo?`<img src="${i.photo}" alt="" data-view id="dImg">`:`<div class="noimg">${TYPE_ICON[i.type]}</div>`}${i.photo && i.photos?.[0] ? `<button type="button" class="flipb" id="dFlip">${ic('refresh-cw')} <span>Ver verso</span></button>` : ''}</div>
-    <div class="dn"><h2 class="serif">${esc(itemTitle(i))}</h2><div>${esc([i.idol?i.group:'', i.title, i.version].filter(Boolean).join(' · ') || TYPES[i.type])}</div></div>
+    <div class="dn"><h2 class="serif">${esc(itemTitle(i))}</h2><div>${esc((i.name ? [i.idol, i.group, i.title, i.version] : [i.idol?i.group:'', i.title, i.version]).filter(Boolean).join(' · ') || TYPES[i.type])}</div></div>
     <div id="dStatus">${statusPicker(i.status, ship)}</div>
     ${!showTicket ? '' : `<div class="ticket"><div class="l">
         <div class="full">GOM/Seller<b>${g ? esc(g.name) : '—'}</b></div>
@@ -1066,6 +1066,7 @@ function itemForm(existing, preset, opts={}){
       <div id="fStatus" style="margin:0 -20px"${quick?' class="hidden"':''}>${statusPicker(status, ship)}</div>
       ${quick ? `<div class="f"><label>Como veio?</label><div class="pills">${Object.entries(SOURCES).map(([k,l])=>`<input type="radio" name="source" id="so_${k}" value="${k}"${source===k?' checked':''}><label for="so_${k}">${l}</label>`).join('')}</div></div>` : ''}
       <div class="f"><label>Tipo</label><div class="pills">${Object.entries(TYPES).map(([k,l])=>`<input type="radio" name="type" id="t_${k}" value="${k}"${i.type===k?' checked':''}><label for="t_${k}">${TYPE_ICON[k]} ${l}</label>`).join('')}</div></div>
+      <div class="f"><label>Nome do item <span class="hint">(opcional · aparece no card)</span></label><input type="text" name="itemName" value="${esc(i.name)}" placeholder="Ex.: Chaveiro de pelúcia Jinirat" maxlength="60" autocomplete="off"></div>
       <div class="two">
         <div class="f combo"><label>Grupo</label><input type="text" name="group" value="${esc(i.group)}" placeholder="Escolha ou digite" autocomplete="off"><div class="sugg hidden"></div></div>
         <div class="f combo"><label>Idol <span class="hint">(vazio = do grupo)</span></label><input type="text" name="idol" value="${esc(i.idol)}" placeholder="Escolha ou digite" autocomplete="off"><div class="sugg hidden"></div></div>
@@ -1137,7 +1138,7 @@ function itemForm(existing, preset, opts={}){
       $m('[name=gomId]').onchange = e => { if(e.target.value!=='__new' && !shipManual){ ship = shipFromGom(e.target.value); $m('#sh_'+ship).checked = true; redrawPicker(); } if(e.target.value==='__new'){ const d = collect(); gomForm(null, g => isNew ? itemForm({...d, gomId:g.id}) : itemForm(existing, {...d, gomId:g.id})); } };
       function collect(){
         const fd = new FormData($m('#itf')), wish = status==='wish';
-        const d = {type:fd.get('type'), group:fd.get('group').trim(), idol:fd.get('idol').trim(), title:fd.get('title').trim(), version:fd.get('version').trim(), status, notes:fd.get('notes').trim(), photo, photos:extra};
+        const d = {type:fd.get('type'), name:fd.get('itemName').trim(), group:fd.get('group').trim(), idol:fd.get('idol').trim(), title:fd.get('title').trim(), version:fd.get('version').trim(), status, notes:fd.get('notes').trim(), photo, photos:extra};
         if(wish) Object.assign(d, {price:null, priceUnknown:false, gomId:'', date: i.date || today()});
         else Object.assign(d, {gomId: fd.get('gomId')==='__new' ? '' : fd.get('gomId'), priceUnknown: !!fd.get('priceUnknown'),
           price: fd.get('priceUnknown') ? null : (fd.get('price')==='' ? null : +fd.get('price')), qty: i.qty||1,
@@ -1608,10 +1609,10 @@ function settingsSheet(){
 function csv(rows){ return '﻿' + rows.map(r=>r.map(v=>{ v = v==null ? '' : String(v); return /[;"\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }).join(';')).join('\r\n'); }
 const num = n => (n==null || n==='' || isNaN(n)) ? '' : (+n).toFixed(2).replace('.',',');
 function exportItemsCSV(){
-  const rows = [['Tipo','Grupo','Idol','Álbum / era','Versão','GOM','País da GOM','Status','Data do pedido','Qtd','Preço cada (R$)','Não lembro o preço','Frete inter','Taxa','Frete nacional','Outros','Custo total (R$)','Pago (R$)','Rastreio inter','Rastreio Correios','Vencimento','Notas']];
+  const rows = [['Tipo','Nome do item','Grupo','Idol','Álbum / era','Versão','GOM','País da GOM','Status','Data do pedido','Qtd','Preço cada (R$)','Não lembro o preço','Frete inter','Taxa','Frete nacional','Outros','Custo total (R$)','Pago (R$)','Rastreio inter','Rastreio Correios','Vencimento','Notas']];
   for(const i of S.items){
     const c = itemCost(i), g = gomById(i.gomId);
-    rows.push([TYPES[i.type], i.group, i.idol, i.title, i.version, g?.name||'', COUNTRIES[g?.country]||'', STATUS[i.status], i.date, i.qty,
+    rows.push([TYPES[i.type], i.name||'', i.group, i.idol, i.title, i.version, g?.name||'', COUNTRIES[g?.country]||'', STATUS[i.status], i.date, i.qty,
       i.priceUnknown?'':num(i.price), i.priceUnknown?'sim':'', num(c.fees.inter), num(c.fees.taxa), num(c.fees.nacional), num(c.fees.other), num(c.total), num(c.paid),
       i.trackInter||'', i.trackBR||'', i.dueDate||'', i.notes||'']);
   }

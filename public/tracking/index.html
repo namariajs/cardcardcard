@@ -519,8 +519,8 @@ const grpOf = st => GROUPS.find(g => g.sts.includes(st)) || GROUPS[1];
 const gomById = id => S.goms.find(g=>g.id===id);
 const gomName = id => gomById(id)?.name || '—';
 const gomColor = g => { const ix = S.goms.indexOf(g); return GCOLORS[(ix<0 ? S.goms.length : ix) % GCOLORS.length]; };
-const itemTitle = i => i.name || i.idol || i.group || TYPES[i.type] || 'Item';
-const itemLabel = i => [i.name, i.idol||i.group, TYPES[i.type], i.title, i.version].filter(Boolean).join(' · ');
+const itemTitle = i => i.name || i.version || i.idol || i.group || TYPES[i.type] || 'Item';
+const itemLabel = i => [i.name||i.version, i.idol||i.group, TYPES[i.type], i.title, i.name?i.version:''].filter(Boolean).join(' · ');
 const avgRating = g => { const v = Object.values(g.rating||{}).filter(Boolean); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
 const waDigits = g => (g?.phone||'').replace(/\D/g,'');
 const groupMembers = g => S.members[g]?.length ? S.members[g] : uniq(S.items.filter(i=>i.group===g).map(i=>i.idol));
@@ -959,7 +959,7 @@ function itemDetail(id){
   const itemPaid = !i.priceUnknown && c.base>0 && c.paid+0.01 >= c.base;
   modal('', `
     <div class="hero"><div class="hbar"><button data-x aria-label="Voltar">${ic('chevron-left')}</button><div>${wish?`<button id="dFav" class="${i.fav?'on':''}" aria-label="Prio">${ic('heart')}</button>`:''}<button id="dEdit" aria-label="Editar">${ic('pencil')}</button></div></div>${i.photo?`<img src="${i.photo}" alt="" data-view id="dImg">`:`<div class="noimg">${TYPE_ICON[i.type]}</div>`}${i.photo && i.photos?.[0] ? `<button type="button" class="flipb" id="dFlip">${ic('refresh-cw')} <span>Ver verso</span></button>` : ''}</div>
-    <div class="dn"><h2 class="serif">${esc(itemTitle(i))}</h2><div>${esc((i.name ? [i.idol, i.group, i.title, i.version] : [i.idol?i.group:'', i.title, i.version]).filter(Boolean).join(' · ') || TYPES[i.type])}</div></div>
+    <div class="dn"><h2 class="serif">${esc(itemTitle(i))}</h2><div>${esc((i.name ? [i.idol, i.group, i.title, i.version] : i.version ? [i.idol, i.group, i.title] : [i.idol?i.group:'', i.title]).filter(Boolean).join(' · ') || TYPES[i.type])}</div></div>
     <div id="dStatus">${statusPicker(i.status, ship)}</div>
     ${!showTicket ? '' : `<div class="ticket"><div class="l">
         <div class="full">GOM/Seller<b>${g ? esc(g.name) : '—'}</b></div>
@@ -1066,7 +1066,7 @@ function itemForm(existing, preset, opts={}){
       <div id="fStatus" style="margin:0 -20px"${quick?' class="hidden"':''}>${statusPicker(status, ship)}</div>
       ${quick ? `<div class="f"><label>Como veio?</label><div class="pills">${Object.entries(SOURCES).map(([k,l])=>`<input type="radio" name="source" id="so_${k}" value="${k}"${source===k?' checked':''}><label for="so_${k}">${l}</label>`).join('')}</div></div>` : ''}
       <div class="f"><label>Tipo</label><div class="pills">${Object.entries(TYPES).map(([k,l])=>`<input type="radio" name="type" id="t_${k}" value="${k}"${i.type===k?' checked':''}><label for="t_${k}">${TYPE_ICON[k]} ${l}</label>`).join('')}</div></div>
-      <div class="f"><label>Nome do item <span class="hint">(opcional · aparece no card)</span></label><input type="text" name="itemName" value="${esc(i.name)}" placeholder="Ex.: Chaveiro de pelúcia Jinirat" maxlength="60" autocomplete="off"></div>
+      <div class="f"><label>Nome do item <span class="hint">(opcional · vazio = usa Versão/loja/POB)</span></label><input type="text" name="itemName" value="${esc(i.name)}" placeholder="Ex.: skzoo 10cm jiniret" maxlength="60" autocomplete="off"></div>
       <div class="two">
         <div class="f combo"><label>Grupo</label><input type="text" name="group" value="${esc(i.group)}" placeholder="Escolha ou digite" autocomplete="off"><div class="sugg hidden"></div></div>
         <div class="f combo"><label>Idol <span class="hint">(vazio = do grupo)</span></label><input type="text" name="idol" value="${esc(i.idol)}" placeholder="Escolha ou digite" autocomplete="off"><div class="sugg hidden"></div></div>

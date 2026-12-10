@@ -619,7 +619,8 @@ migrate();
    ========================================================= */
 let tab = 'home';
 const newF = () => ({q:'', type:'', group:'', idol:'', gom:'', status:'', price:'', by:'none', sort:'new', search:false});
-const FB = newF(), FC = newF();
+const FB = newF(), FC = {...newF(), by:'title'};   // Coleção já vem agrupada por álbum/era
+const defBy = () => F===FC ? 'title' : 'none';
 let F = FB;
 const W = {q:'', type:'', search:false, group:'', idol:''};
 const G = {q:''};
@@ -681,7 +682,7 @@ function renderHome(mode){
   const buy = mode==='buy';
   const R0 = buy ? reminders() : [];
   const sent = buy ? S.items.filter(i => i.status==='sent') : [];   // A caminho (GOM já enviou)
-  const active = [['group',buy&&F.group],['idol',buy&&F.idol],['gom',F.gom&&gomName(F.gom)],['status',F.status&&GROUPS.find(g=>g.k===F.status)?.label],['price',F.price&&(F.price==='unknown'?'Sem preço':'Com preço')],['by',F.by!=='none'&&'Agrupado']].filter(x=>x[1]);
+  const active = [['group',buy&&F.group],['idol',buy&&F.idol],['gom',F.gom&&gomName(F.gom)],['status',F.status&&GROUPS.find(g=>g.k===F.status)?.label],['price',F.price&&(F.price==='unknown'?'Sem preço':'Com preço')],['by',F.by!==defBy()&&(F.by==='none'?'Sem agrupar':'Agrupado')]].filter(x=>x[1]);
   let overview = '';
   if(!buy){
     const have = S.items.filter(i => i.status==='received');
@@ -711,7 +712,7 @@ function renderHome(mode){
   v.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { F.type = b.dataset.type; render(); });
   wireCircles(v, F, render);
   $('#grpBtn')?.addEventListener('click', groupsSheet);
-  v.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => { const k=b.dataset.clear; F[k] = k==='by'?'none':''; render(); });
+  v.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => { const k=b.dataset.clear; F[k] = k==='by'?defBy():''; render(); });
   renderHomeList();
 }
 function renderHomeList(){
@@ -779,7 +780,7 @@ function filtersSheet(){
         Object.assign(F, {group:g, idol:pick($m('#fIdol').value, idolsOf(g)), gom: gomN ? S.goms.find(x=>x.name===gomN).id : '', status: buy ? ($m('#fStatus')?.value||'') : '', sort:$m('#fSort').value, by:$m('#fBy').value});
         close(); render();
       };
-      $m('#fClear').onclick = () => { Object.assign(F, {group:'',idol:'',gom:'',status:'',price:'',by:'none',sort:'new'}); close(); render(); };
+      $m('#fClear').onclick = () => { Object.assign(F, {group:'',idol:'',gom:'',status:'',price:'',by:defBy(),sort:'new'}); close(); render(); };
   });
 }
 const initials = n => { const w = String(n||'?').trim().split(/\s+/); return (w.length>1 ? w[0][0]+w[1][0] : String(n).slice(0,2)).toUpperCase(); };

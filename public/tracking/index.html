@@ -170,6 +170,8 @@ a{color:var(--p)}
 .activef button{background:var(--soft);color:var(--p);border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700}
 .countline{padding:8px 22px 0;font-size:12px;color:var(--mute);font-weight:600}
 .countrow .btnsr{display:flex;gap:8px}
+.ftab.on{background:var(--p);color:#fff}
+.sec-h.prio h3{color:#e8457a;display:flex;align-items:center;gap:6px}.sec-h.prio h3 .ic{width:17px;height:17px;fill:currentColor}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 2px;font-weight:600;font-size:14px}.prow input{width:20px;height:20px;accent-color:var(--p)}
 .pstat{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 8px}.pstat b{color:var(--mint)}
 .orow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:9px 12px;box-shadow:0 2px 8px var(--shadow);margin-bottom:8px;font-weight:700;font-size:14.5px}
@@ -936,13 +938,22 @@ function renderWish(){
     <div class="searchbar${W.search||W.q?'':' hidden'}" id="wSB"><span style="color:var(--mute);display:grid">${ic('search')}</span><input id="wq" type="text" placeholder="Buscar na wishlist…" value="${esc(W.q)}" autocomplete="off"><button class="x" id="wqx">✕</button></div>
     ${circlesHTML(all, W).html}
     <div class="tabs2"><button data-type="" class="${!W.type?'on':''}">Tudo</button>${Object.entries(TYPES).map(([k,l])=>`<button data-type="${k}" class="${W.type===k?'on':''}">${k==='sg'?'SG':l}</button>`).join('')}</div>
-    <div class="countline" id="wCount"></div><div id="wList"></div>`;
+    <div class="countrow"><span class="countline" id="wCount"></span><div class="btnsr"><button class="ftab${S.settings.wishByAlbum?' on':''}" id="wByAlb">${ic('layout-grid')} Por álbum</button></div></div><div id="wList"></div>`;
   const draw = () => {
     const q = norm(W.q);
     const list = all.filter(i => (!W.type || i.type===W.type) && (!W.group || i.group===W.group) && (!W.idol || i.idol===W.idol) && (!q || [i.name,i.group,i.idol,i.title,i.version,i.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(!!b.fav - !!a.fav) || (b.date||'').localeCompare(a.date||''));
     const nf = list.filter(i=>i.fav).length;
     $('#wCount').textContent = list.length ? `${plural(list.length,'item','itens')} na wishlist${nf?` · ${nf} prio`:''}` : '';
-    $('#wList').innerHTML = list.length ? `<div class="ring">${list.map(ringCard).join('')}</div>`
+    const sec = (h, items, cls='') => `<div class="sec-h${cls}"><h3>${h}</h3><small>${items.length}</small></div><div class="ring">${items.map(ringCard).join('')}</div>`;
+    let grouped = '';
+    if(list.length && S.settings.wishByAlbum){
+      // Prio sempre em cima, numa seção própria; o resto separado por álbum/era
+      const prio = list.filter(i=>i.fav), rest = list.filter(i=>!i.fav), gs = {};
+      rest.forEach(i => (gs[i.title||'Sem álbum'] ||= []).push(i));
+      const ord = S.settings.albumOrder || [], pos = k => k==='Sem álbum' ? 1e9 : (ord.indexOf(k) < 0 ? 1e8 : ord.indexOf(k));
+      grouped = (prio.length ? sec(`${ic('heart')} Prio`, prio, ' prio') : '') + Object.keys(gs).sort((a,b) => pos(a)-pos(b) || a.localeCompare(b,'pt-BR')).map(k => sec(esc(k), gs[k])).join('');
+    }
+    $('#wList').innerHTML = list.length ? (grouped || `<div class="ring">${list.map(ringCard).join('')}</div>`)
       : all.length ? `<div class="empty"><div>${ic('search-x')}</div><b>Nada encontrado</b></div>` : `<div class="empty"><div>${ic('heart')}</div><b>Sua wishlist está vazia</b>Toque no + e escolha “Wishlist” pra guardar um card que você quer.</div>`;
     wireCards($('#wList'));
   };
@@ -953,6 +964,7 @@ function renderWish(){
   $('#view').querySelectorAll('[data-type]').forEach(b => b.onclick = () => { W.type = b.dataset.type; renderWish(); });
   wireCircles($('#view'), W, renderWish);
   $('#wGrp').onclick = groupsSheet;
+  $('#wByAlb').onclick = () => { S.settings.wishByAlbum = !S.settings.wishByAlbum; save(); renderWish(); };
 }
 
 /* =========================================================

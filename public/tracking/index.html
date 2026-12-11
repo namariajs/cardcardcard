@@ -751,19 +751,22 @@ function renderHomeList(){
   wireCards(out);
 }
 /* ordem dos álbuns na Coleção (arrastar e salvar) */
-function albumOrder(){
-  const saved = S.settings.albumOrder || [];
-  const all = uniq(S.items.filter(i => i.status==='received' && i.title).map(i => i.title));
+// kind 'col' = Coleção (itens na coleção) · 'wish' = Wishlist (ordem própria; começa pela da Coleção)
+const albumPool = kind => S.items.filter(i => kind==='wish' ? i.status==='wish' : i.status==='received');
+const albumKey = kind => kind==='wish' ? 'wishAlbumOrder' : 'albumOrder';
+function albumOrder(kind='col'){
+  const saved = S.settings[albumKey(kind)] || (kind==='wish' ? S.settings.albumOrder : null) || [];
+  const all = uniq(albumPool(kind).filter(i => i.title).map(i => i.title));
   return [...saved.filter(t => all.includes(t)), ...all.filter(t => !saved.includes(t)).sort((a,b)=>a.localeCompare(b,'pt-BR'))];
 }
-function albumOrderSheet(){
-  const cnt = t => S.items.filter(i => i.status==='received' && i.title===t).reduce((s,i)=>s+(+i.qty||1),0);
+function albumOrderSheet(kind='col'){
+  const cnt = t => albumPool(kind).filter(i => i.title===t).reduce((s,i)=>s+(+i.qty||1),0);
   const rows = list => list.map(t => `<div class="orow" data-t="${esc(t)}"><span class="hdl" aria-label="Arrastar">${ic('grip-vertical')}</span><span class="n">${esc(t)}</span><small>${cnt(t)}</small></div>`).join('');
-  const start = albumOrder();
+  const start = albumOrder(kind);
   modal('Ordem dos álbuns', `<p class="hint" style="margin:0 0 12px">Segure ${ic('grip-vertical')} e arraste pra mudar a ordem.</p>
     ${start.length ? `<div id="oList">${rows(start)}</div>
     <div class="btns"><button type="button" class="btn" id="oAbc">A → Z</button><button type="button" class="btn primary" id="oSave">Salvar</button></div>`
-    : `<div class="empty"><div>${ic('layout-grid')}</div><b>Nenhum álbum ainda</b>Preencha “Álbum / era” nos itens da coleção.</div>`}`, m => {
+    : `<div class="empty"><div>${ic('layout-grid')}</div><b>Nenhum álbum ainda</b>Preencha “Álbum / era” nos itens${kind==='wish'?' da wishlist':' da coleção'}.</div>`}`, m => {
     const list = m.querySelector('#oList'); if(!list) return;
     list.addEventListener('pointerdown', e => {
       const h = e.target.closest('.hdl'); if(!h) return;
@@ -778,7 +781,7 @@ function albumOrderSheet(){
       addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     });
     m.querySelector('#oAbc').onclick = () => { list.innerHTML = rows([...start].sort((a,b)=>a.localeCompare(b,'pt-BR'))); };
-    m.querySelector('#oSave').onclick = () => { S.settings.albumOrder = [...list.querySelectorAll('.orow')].map(r => r.dataset.t); save(); close(); render(); toast('Ordem salva'); };
+    m.querySelector('#oSave').onclick = () => { S.settings[albumKey(kind)] = [...list.querySelectorAll('.orow')].map(r => r.dataset.t); save(); close(); render(); toast('Ordem salva'); };
   });
 }
 function filtersSheet(){
@@ -938,7 +941,7 @@ function renderWish(){
     <div class="searchbar${W.search||W.q?'':' hidden'}" id="wSB"><span style="color:var(--mute);display:grid">${ic('search')}</span><input id="wq" type="text" placeholder="Buscar na wishlist…" value="${esc(W.q)}" autocomplete="off"><button class="x" id="wqx">✕</button></div>
     ${circlesHTML(all, W).html}
     <div class="tabs2"><button data-type="" class="${!W.type?'on':''}">Tudo</button>${Object.entries(TYPES).map(([k,l])=>`<button data-type="${k}" class="${W.type===k?'on':''}">${k==='sg'?'SG':l}</button>`).join('')}</div>
-    <div class="countrow"><span class="countline" id="wCount"></span><div class="btnsr"><button class="ftab${S.settings.wishByAlbum?' on':''}" id="wByAlb">${ic('layout-grid')} Por álbum</button></div></div><div id="wList"></div>`;
+    <div class="countrow"><span class="countline" id="wCount"></span><div class="btnsr">${S.settings.wishByAlbum ? `<button class="ftab" id="wOrder">${ic('arrow-up-down')} Ordem</button>` : ''}<button class="ftab${S.settings.wishByAlbum?' on':''}" id="wByAlb">${ic('layout-grid')} Por álbum</button></div></div><div id="wList"></div>`;
   const draw = () => {
     const q = norm(W.q);
     const list = all.filter(i => (!W.type || i.type===W.type) && (!W.group || i.group===W.group) && (!W.idol || i.idol===W.idol) && (!q || [i.name,i.group,i.idol,i.title,i.version,i.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(!!b.fav - !!a.fav) || (b.date||'').localeCompare(a.date||''));
@@ -950,7 +953,7 @@ function renderWish(){
       // Prio sempre em cima, numa seção própria; o resto separado por álbum/era
       const prio = list.filter(i=>i.fav), rest = list.filter(i=>!i.fav), gs = {};
       rest.forEach(i => (gs[i.title||'Sem álbum'] ||= []).push(i));
-      const ord = S.settings.albumOrder || [], pos = k => k==='Sem álbum' ? 1e9 : (ord.indexOf(k) < 0 ? 1e8 : ord.indexOf(k));
+      const ord = albumOrder('wish'), pos = k => k==='Sem álbum' ? 1e9 : (ord.indexOf(k) < 0 ? 1e8 : ord.indexOf(k));
       grouped = (prio.length ? sec(`${ic('heart')} Prio`, prio, ' prio') : '') + Object.keys(gs).sort((a,b) => pos(a)-pos(b) || a.localeCompare(b,'pt-BR')).map(k => sec(esc(k), gs[k])).join('');
     }
     $('#wList').innerHTML = list.length ? (grouped || `<div class="ring">${list.map(ringCard).join('')}</div>`)
@@ -964,6 +967,7 @@ function renderWish(){
   $('#view').querySelectorAll('[data-type]').forEach(b => b.onclick = () => { W.type = b.dataset.type; renderWish(); });
   wireCircles($('#view'), W, renderWish);
   $('#wGrp').onclick = groupsSheet;
+  $('#wOrder')?.addEventListener('click', () => albumOrderSheet('wish'));
   $('#wByAlb').onclick = () => { S.settings.wishByAlbum = !S.settings.wishByAlbum; save(); renderWish(); };
 }
 

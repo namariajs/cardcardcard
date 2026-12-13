@@ -1339,7 +1339,7 @@ function itemDetail(id){
   const pct = c.total>0 ? Math.min(100, c.paidAll/c.total*100) : 0;
   const itemPaid = !i.priceUnknown && c.base>0 && c.paid+0.01 >= c.base;
   modal('', `
-    <div class="hero"><div class="hbar"><button data-x aria-label="Voltar">${ic('chevron-left')}</button><div>${wish?`<button id="dFav" class="${i.fav?'on':''}" aria-label="Prio">${ic('heart')}</button>`:''}<button id="dEdit" aria-label="Editar">${ic('pencil')}</button></div></div>${i.photo && i.photos?.[0] ? `<div class="card3d" id="c3"><div class="c3in" id="c3in"><img class="f" src="${i.photo}" alt=""><img class="b" src="${i.photos[0]}" alt=""></div></div>` : i.photo?`<img src="${i.photo}" alt="" data-view>`:`<div class="noimg">${TYPE_ICON[i.type]}</div>`}${i.photo && i.photos?.[0] ? `<button type="button" class="flipb" id="dFlip">${ic('refresh-cw')} <span>Ver verso</span></button>` : ''}</div>
+    <div class="hero"><div class="hbar"><button data-x aria-label="Voltar">${ic('chevron-left')}</button><div>${wish?`<button id="dDup" aria-label="Duplicar">${ic('copy')}</button><button id="dFav" class="${i.fav?'on':''}" aria-label="Prio">${ic('heart')}</button>`:''}<button id="dEdit" aria-label="Editar">${ic('pencil')}</button></div></div>${i.photo && i.photos?.[0] ? `<div class="card3d" id="c3"><div class="c3in" id="c3in"><img class="f" src="${i.photo}" alt=""><img class="b" src="${i.photos[0]}" alt=""></div></div>` : i.photo?`<img src="${i.photo}" alt="" data-view>`:`<div class="noimg">${TYPE_ICON[i.type]}</div>`}${i.photo && i.photos?.[0] ? `<button type="button" class="flipb" id="dFlip">${ic('refresh-cw')} <span>Ver verso</span></button>` : ''}</div>
     <div class="dn"><h2 class="serif">${esc(itemTitle(i))}</h2><div>${esc((i.name ? [i.idol, i.group, i.title, i.version] : i.version ? [i.idol, i.group, i.title] : [i.idol?i.group:'', i.title]).filter(Boolean).join(' · ') || TYPES[i.type])}</div></div>
     <div id="dStatus">${statusPicker(i.status, ship)}</div>
     ${!showTicket ? '' : `<div class="ticket"><div class="l">
@@ -1362,7 +1362,7 @@ function itemDetail(id){
     ${i.notes ? `<div class="notes"><span>Notas</span>${esc(i.notes)}</div>` : ''}
     ${c.pays.length ? `<div class="sec-h"><h3>Pagamentos</h3></div><div class="payl" style="margin-top:8px">${c.pays.map(payRow).join('')}</div>` : ''}
     ${have ? '</div>' : ''}
-    <div class="btns pad">${wish ? `<button class="btn" id="dDup">${ic('copy')} Duplicar</button>` : ''}${wish || have ? '' : itemPaid ? `<button class="btn mint" id="dPay" disabled style="opacity:.75">Pago ${ic('check')}</button>` : `<button class="btn mint" id="dPay">${ic('check')} Pago</button>`}<button class="btn danger" id="dDel">Excluir</button></div>`, m => {
+    <div class="btns pad">${wish || have ? '' : itemPaid ? `<button class="btn mint" id="dPay" disabled style="opacity:.75">Pago ${ic('check')}</button>` : `<button class="btn mint" id="dPay">${ic('check')} Pago</button>`}<button class="btn danger" id="dDel">Excluir</button></div>`, m => {
       m.querySelector('#dStatus').onclick = e => {
         const next = pickedStatus(e, i.status);
         if(!next || next===i.status) return;

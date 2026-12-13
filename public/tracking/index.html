@@ -1405,7 +1405,7 @@ function itemDetail(id){
         const copy = JSON.parse(JSON.stringify(i));
         Object.assign(copy, {id:uid(), photo:'', photos:[], statusDate:today()});
         S.items.splice(S.items.indexOf(i)+1, 0, copy);
-        save(); render(); toast('Duplicado (sem foto)'); itemDetail(copy.id);
+        save(); render(); toast('Duplicado (sem foto)'); itemForm(copy);
       });
       m.querySelector('#dDel').onclick = async () => {
         if(!await confirmBox('Excluir este item? Os pagamentos ligados a ele continuam salvos.', 'Excluir', true)) return;

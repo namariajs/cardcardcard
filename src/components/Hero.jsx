@@ -1,8 +1,10 @@
+import { Sparkles } from 'lucide-react';
+
 export default function Hero() {
   return (
     <div className="hero">
       <div className="hero-inner">
-        <span className="eyebrow">✦ Yewonie CEGs ✦</span>
+        <span className="eyebrow"><Sparkles className="ic" aria-hidden="true" /> Yewonie CEGs</span>
         <p>Controle de vendas e CEGs para a comunidade da Ana. Status das CEGs, pagamentos, claims e envios.</p>
         <div className="hero-socials">
           <a

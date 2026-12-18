@@ -7,6 +7,17 @@ here is proposed or aspirational. Line numbers refer to `src/index.css` unless n
 This is a reference document, not a target — it does not mean the app is currently
 consistent with itself everywhere (see **Cleanup needed** at the end).
 
+> **Dec 2026 — Binder look.** The main site now uses the same visual language as Binder
+> (`public/tracking/`): lavender palette, DM Sans for text, Instrument Serif for big
+> numbers, borderless white cards with soft lavender shadows. The CSS variable *names*
+> below were kept (`--pink`, `--pink-deep`… now hold purples) so no component changed;
+> the values in the table are the old pink ones. Current values: `--pink #8A6EE0`,
+> `--pink-dark #7559CF`, `--pink-deep #5B44B0`, `--pink-light #ECE8FB`,
+> `--pink-softer #F4F1FC`, `--bg #F7F5FF`, `--ink #3D3654`, `--ink-soft #8F87A8`,
+> `--border #ECE7F8`, `--sage #2F9461`, `--sage-light #E3F6EC`, `--amber #C98418`,
+> `--amber-light #FFF1DC`. Inter/Outfit were replaced by DM Sans; see the
+> "Binder look" block at the end of `src/index.css`.
+
 ## Colors
 
 All defined as CSS variables in `:root` (lines 2–20):

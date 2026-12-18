@@ -7,7 +7,7 @@ function QtyStepper({ value, onChange, min = 0 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <button type="button" className="qty-stepper-btn" disabled={num <= min} onClick={() => onChange(Math.max(min, num - 1))}>−</button>
-      <span style={{ minWidth: 22, textAlign: 'center', fontWeight: 700, fontSize: 15, fontFamily: "'Outfit',sans-serif" }}>{num}</span>
+      <span style={{ minWidth: 22, textAlign: 'center', fontWeight: 700, fontSize: 15, fontFamily: "'DM Sans',system-ui,sans-serif" }}>{num}</span>
       <button type="button" className="qty-stepper-btn" onClick={() => onChange(num + 1)}>+</button>
     </div>
   );

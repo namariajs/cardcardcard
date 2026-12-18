@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Lock, LockOpen } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export default function TopBar() {
@@ -21,7 +22,7 @@ export default function TopBar() {
     <div className="topbar">
       <div className="spacer" />
       <div className={`lock-chip${unlocked ? ' unlocked' : ''}`}>
-        <span>{unlocked ? '🔓' : '🔒'}</span>
+        <span className="lock-icon">{unlocked ? <LockOpen className="ic" aria-hidden="true" /> : <Lock className="ic" aria-hidden="true" />}</span>
         {!unlocked && (
           <div className="lock-fields">
             <input

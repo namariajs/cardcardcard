@@ -125,7 +125,7 @@ export default function MyPanelTab() {
           {filtered.length === 0 ? (
             <EmptyState title="Nenhum item corresponde à busca">Ajuste os filtros acima.</EmptyState>
           ) : viewMode === 'cards' ? (
-            <div className="grid">
+            <div className="grid item-grid">
               {filtered.map((it) => <ItemCard key={it.id} item={it} showJoinerBadge={false} onEdit={setEditingId} onDelete={setDeletingId} onDuplicate={setDuplicatingItem} />)}
             </div>
           ) : (

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShoppingBag } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { findRegistryBySocial } from '../../lib/joiners';
 import { itemDisplayTitle, statusLabel, categoryLabel } from '../../lib/format';
@@ -16,21 +17,19 @@ export default function ItemCard({ item, showJoinerBadge, unclaimedView, onEdit,
   const hasPendingOrder = item.unclaimed && itemOrders.some((o) => o.itemId === item.id && o.status === 'PENDENTE');
 
   return (
-    <div className="item-card">
-      <span className="ceg-chip">{(item.ceg || '').split(' ').slice(0, 2).join(' ')}</span>
-      <PhotoThumb item={item} />
+    <div className={`item-card${showJoinerBadge && item.unclaimed ? ' is-available' : ''}`}>
+      <div className="item-photo-ring">
+        <PhotoThumb item={item} fill />
+        {item.ceg && <span className="ceg-chip">{item.ceg.split(' ').slice(0, 2).join(' ')}</span>}
+      </div>
       <div className="item-content">
-        <div className="item-top">
-          <div>
-            <div className="item-name">{itemDisplayTitle(item)}</div>
-            {unlocked && <div className="item-id mono">{item.id}</div>}
-          </div>
-          {showJoinerBadge && (
-            item.unclaimed
-              ? <span className="item-joiner unclaimed">🟢 Disponível</span>
-              : <span className="item-joiner">{item.joiner}{knownUnregistered ? ' ⚠' : ''}</span>
-          )}
-        </div>
+        <div className="item-name">{itemDisplayTitle(item)}</div>
+        {unlocked && <div className="item-id mono">{item.id}</div>}
+        {showJoinerBadge && (
+          item.unclaimed
+            ? <div className="item-status-available">Disponível</div>
+            : <div className="item-joiner-line"><span className="item-joiner">{item.joiner}{knownUnregistered ? ' ⚠' : ''}</span></div>
+        )}
         {showJoinerBadge && !item.unclaimed && regMatch && (
           <div className="meta-row" style={{ marginTop: -4 }}>
             <b>{regMatch.apelido}</b>{unlocked && regMatch.nomeCompleto ? ' — ' + regMatch.nomeCompleto : ''}
@@ -47,11 +46,18 @@ export default function ItemCard({ item, showJoinerBadge, unclaimedView, onEdit,
           <span className="badge neutral">Envio: {statusLabel('statusEnvio', item.statusEnvio)}</span>
           {item.caixa && item.caixa !== '-' && <span className="badge neutral">📦 {item.caixa}</span>}
         </div>
-        <ValueBoxes item={item} unclaimedView={unclaimedView} />
-        {showJoinerBadge && item.unclaimed && (
-          hasPendingOrder
-            ? <div className={`meta-row${unclaimedView ? ' order-pending-note' : ''}`} style={unclaimedView ? undefined : { color: '#2F5C40' }}>🕓 Pedido enviado — aguardando aprovação</div>
-            : <button className={`btn btn-primary${unclaimedView ? ' btn-order-cta' : ''}`} style={{ marginTop: 8, width: '100%' }} onClick={() => setOrdering(true)}>📩 Pedir este item</button>
+        {showJoinerBadge && item.unclaimed && !hasPendingOrder ? (
+          <div className="item-buy-row">
+            <ValueBoxes item={item} unclaimedView />
+            <button className="btn btn-primary btn-buy" onClick={() => setOrdering(true)}>
+              <ShoppingBag className="ic" aria-hidden="true" /> Comprar
+            </button>
+          </div>
+        ) : (
+          <ValueBoxes item={item} unclaimedView={unclaimedView} />
+        )}
+        {showJoinerBadge && item.unclaimed && hasPendingOrder && (
+          <div className={`meta-row${unclaimedView ? ' order-pending-note' : ''}`} style={unclaimedView ? undefined : { color: '#2F5C40' }}>🕓 Pedido enviado — aguardando aprovação</div>
         )}
         {unlocked && (
           <div className="card-actions">

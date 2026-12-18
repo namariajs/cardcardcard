@@ -2,20 +2,21 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { supabase } from '../lib/supabaseClient';
 import { GOM_ONLY_TABS } from '../lib/constants';
+import { House, User, CircleCheck, Wallet, Truck, Package, Globe, Users, Contact, FileText, Archive } from 'lucide-react';
 import { pendingClaims, pendingShippingRequests, arquivoReminders, pendingItemOrders } from '../lib/calc';
 
 const TAB_DEFS = [
-  { key: 'menu', icon: '🏠', label: 'Menu' },
-  { key: 'mypanel', icon: '👤', label: 'Painel Joiner' },
-  { key: 'available', icon: '🟢', label: 'Disponíveis' },
-  { key: 'payments', icon: '💳', label: 'Pagamentos' },
-  { key: 'frete', icon: '🚚', label: 'Frete Nacional' },
-  { key: 'items', icon: '📦', label: 'Itens' },
-  { key: 'inter', icon: '🌍', label: 'Inter' },
-  { key: 'joiners', icon: '💌', label: 'Joiners' },
-  { key: 'registry', icon: '🗂', label: 'Cadastro' },
-  { key: 'formularios', icon: '📝', label: 'Formulários' },
-  { key: 'arquivo', icon: '📁', label: 'Arquivo' },
+  { key: 'menu', Icon: House, label: 'Menu' },
+  { key: 'mypanel', Icon: User, label: 'Painel Joiner' },
+  { key: 'available', Icon: CircleCheck, label: 'Disponíveis' },
+  { key: 'payments', Icon: Wallet, label: 'Pagamentos' },
+  { key: 'frete', Icon: Truck, label: 'Frete Nacional' },
+  { key: 'items', Icon: Package, label: 'Itens' },
+  { key: 'inter', Icon: Globe, label: 'Inter' },
+  { key: 'joiners', Icon: Users, label: 'Joiners' },
+  { key: 'registry', Icon: Contact, label: 'Cadastro' },
+  { key: 'formularios', Icon: FileText, label: 'Formulários' },
+  { key: 'arquivo', Icon: Archive, label: 'Arquivo' },
 ];
 
 export default function Tabs({ activeTab, onChange }) {
@@ -61,7 +62,7 @@ export default function Tabs({ activeTab, onChange }) {
               className={`tab-btn${activeTab === t.key ? ' active' : ''}`}
               onClick={() => onChange(t.key)}
             >
-              {t.icon} {t.label}
+              <t.Icon className="ic" aria-hidden="true" /> {t.label}
               {n > 0 && <span className="tab-badge">{n}</span>}
             </button>
           );

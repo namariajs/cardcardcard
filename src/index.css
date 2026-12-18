@@ -586,3 +586,11 @@ body{ font-weight:500; }
 .tabs{ background:var(--pink-light); border-color:transparent; }
 .tab-btn{ color:var(--ink-soft); }
 .tab-btn.active{ color:var(--pink); }
+/* line icons, same set as Binder (Lucide) */
+.ic{ width:1.1em; height:1.1em; vertical-align:-0.2em; stroke-width:2; flex:none; }
+.tab-btn{ display:inline-flex; align-items:center; gap:7px; }
+.tab-btn .ic{ width:16px; height:16px; }
+.lock-icon{ display:grid; place-items:center; color:var(--pink); }
+.lock-chip.unlocked .lock-icon{ color:var(--sage); }
+.lock-icon .ic{ width:18px; height:18px; }
+.eyebrow .ic{ width:14px; height:14px; }

@@ -642,3 +642,13 @@ body{ font-weight:500; }
   .item-card .card-actions{ flex-wrap:wrap; }
   .item-card .card-actions .btn{ flex:1 1 40%; }
 }
+
+/* extra charges (frete inter, taxa) under the main price on available items */
+.price-extra{ display:block; font-size:11.5px; font-weight:700; color:var(--amber); line-height:1.3; white-space:nowrap; }
+.item-card .values-unclaimed .price-extra:first-of-type{ margin-top:1px; }
+@media (max-width:560px){ .price-extra{ font-size:10px; } }
+.item-card .item-buy-row{ flex-wrap:wrap; row-gap:3px; }
+.item-card .item-buy-row .values-unclaimed{ display:contents; }
+.item-card .item-buy-row .price-hero{ order:0; flex:none; }
+.item-card .item-buy-row .btn-buy{ order:1; }
+.item-card .item-buy-row .price-extra{ order:2; flex-basis:100%; text-align:left; margin-top:0; }

@@ -113,7 +113,7 @@ export default function InterBoxCard({ box, onOpenItemDetail }) {
             title="Clique para renomear a caixa"
             defaultValue={box.name}
             onBlur={(e) => renameBox(e.target.value)}
-            style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: 16.5, color: 'var(--pink-deep)', border: '1px dashed var(--pink-light)', background: '#fff', padding: '6px 10px', borderRadius: 10, minWidth: 180 }}
+            style={{ fontFamily: "'DM Sans',system-ui,sans-serif", fontWeight: 700, fontSize: 16.5, color: 'var(--pink-deep)', border: '1px dashed var(--pink-light)', background: '#fff', padding: '6px 10px', borderRadius: 10, minWidth: 180 }}
           />
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

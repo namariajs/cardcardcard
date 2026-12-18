@@ -334,7 +334,7 @@ export default function PaymentsTab() {
           <div className="pay-card-head">
             <h4>💸 Avisar pagamento em lote</h4>
             <span style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--pink-deep)', fontFamily: "'Outfit',sans-serif" }}>
+              <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--pink-deep)', fontFamily: "'DM Sans',system-ui,sans-serif" }}>
                 Total: {fmt(selectedTotal)}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--ink-soft)' }}>{selectedEntries.length} itens selecionados</div>

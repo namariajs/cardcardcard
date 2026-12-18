@@ -245,7 +245,7 @@ export default function ItemsTab({ unclaimedOnly = false, externalQuery, onExter
           {unclaimedOnly ? 'Ajuste os filtros ou volte mais tarde para ver novos itens disponíveis.' : 'Ajuste a busca ou os filtros, ou adicione um novo item.'}
         </EmptyState>
       ) : viewMode === 'cards' ? (
-        <div className="grid">
+        <div className="grid item-grid">
           {filtered.map((it) => (
             <ItemCard key={it.id} item={it} showJoinerBadge unclaimedView={unclaimedOnly} onEdit={setEditingId} onDelete={setDeletingId} onDuplicate={setDuplicatingItem} />
           ))}

@@ -1891,9 +1891,14 @@ function payForm(p, preset){
       const $m = s => m.querySelector(s);
       const drawChecks = () => {
         const gid = $m('#pg').value;
-        const list = S.items.filter(i => isOwned(i) && (i.status!=='received' || checked.has(i.id)) && (!gid || i.gomId===gid || checked.has(i.id)));
+        const cat = m.querySelector('[name=category]:checked')?.value;
+        const settled = i => { const c = itemCost(i);   // já pago para esta categoria → não aparece
+          if(cat==='item') return !i.priceUnknown && c.base>0 && c.paid+0.01 >= c.base;
+          if(['inter','taxa','nacional'].includes(cat)) return c.charge[cat]>0 && c.fees[cat]+0.01 >= c.charge[cat];
+          return false; };
+        const list = S.items.filter(i => checked.has(i.id) || (isOwned(i) && i.status!=='received' && (!gid || i.gomId===gid) && !settled(i)));
         $m('#chk').innerHTML = list.length ? list.map(i=>`<label><input type="checkbox" value="${i.id}"${checked.has(i.id)?' checked':''}>${i.photo?`<img src="${i.photo}">`:'<span class="noimg"></span>'}<span><b>${esc(itemTitle(i))}</b> · ${TYPES[i.type]}<br><span class="hint">${esc([i.title,i.version].filter(Boolean).join(' · '))}</span></span></label>`).join('')
-          : '<div class="hint" style="padding:12px">Nenhum item dessa GOM ainda.</div>';
+          : '<div class="hint" style="padding:12px">Nenhum item com valor em aberto aqui.</div>';
       };
       const updCats = () => {
         const its = [...checked].map(id => S.items.find(x=>x.id===id)).filter(Boolean);
@@ -1915,7 +1920,7 @@ function payForm(p, preset){
       drawChecks(); updCats(); suggest();
       $m('#pmSel').onchange = e => { $m('#pmOther').classList.toggle('hidden', e.target.value!=='Outro'); if(e.target.value==='Outro') $m('#pmOther').focus(); };
       $m('#pg').onchange = drawChecks;
-      m.querySelectorAll('[name=category]').forEach(r => r.onchange = () => { updCats(); suggest(); });
+      m.querySelectorAll('[name=category]').forEach(r => r.onchange = () => { drawChecks(); updCats(); suggest(); });
       $m('#chk').onchange = e => { if(e.target.checked) checked.add(e.target.value); else checked.delete(e.target.value); updCats(); suggest(); };
       const showR = () => { $m('#rprev').innerHTML = rPrev() + '<input type="file" accept="image/*,application/pdf" id="rf">'; $m('#rprev').classList.toggle('has', !!receipt); $m('#rOpen').classList.toggle('hidden', !receipt); $m('#rRemove').classList.toggle('hidden', !receipt); $m('#rf').onchange = onFile; };
       const onFile = async e => {

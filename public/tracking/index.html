@@ -2218,7 +2218,7 @@ const AUTH = {
   async signOut(){
     if(!CLOUD) return LOCAL_AUTH.signOut();
     try{ await SYNC.flush(true); }catch(_){}
-    try{ localStorage.removeItem(cacheKey()); }catch(_){}
+    try{ localStorage.removeItem(cacheKey()); localStorage.removeItem(syncedKey()); localStorage.removeItem('binder.me.' + ME.id); }catch(_){}
     try{ await caches.delete('binder-img'); }catch(_){}
     await sb.auth.signOut();
   }
@@ -2279,9 +2279,19 @@ $('#waitOut').onclick = async () => { $('#waitOut').textContent = 'Sair'; try{ a
 /* ---------- depois de entrar ---------- */
 async function afterAuth(user){
   showWait('Carregando…', '', false); $('#waitOut').classList.add('hidden');
+  if(!navigator.onLine){   // phone says there's no internet: open the saved copy right away
+    let last = null; try{ last = JSON.parse(localStorage.getItem('binder.me.' + user.id)); }catch(_){}
+    if(last){ ME = last; loadSyncedBefore = loadSynced(); if(offlineStart()){ $('#waitOut').classList.remove('hidden'); startApp(); return; } }
+  }
   let {data:prof, error} = await sb.from('binder_profiles').select('*').eq('id', user.id).maybeSingle();
   $('#waitOut').classList.remove('hidden');
-  if(error) return showWait('Sem conexão', 'Não consegui falar com o servidor. Verifique a internet e tente de novo.');
+  const meKey = 'binder.me.' + user.id;
+  if(error){
+    // no internet: open with the copy saved on this device, if there is one
+    let last = null; try{ last = JSON.parse(localStorage.getItem(meKey)); }catch(_){}
+    if(last){ ME = last; loadSyncedBefore = loadSynced(); if(offlineStart()){ startApp(); return; } }
+    return showWait('Sem conexão', 'Não consegui falar com o servidor. Verifique a internet e tente de novo.');
+  }
   if(!prof){
     const r = await sb.from('binder_profiles').insert({id:user.id, email:user.email, name:user.user_metadata?.name || ''}).select().single();
     if(r.error) return showWait('Ops', 'Não consegui criar seu perfil: ' + r.error.message);
@@ -2290,19 +2300,32 @@ async function afterAuth(user){
   if(prof.status === 'pending') return showWait('Aguardando aprovação', 'Sua conta foi criada! Assim que ela for aprovada, você consegue entrar.');
   if(prof.status === 'blocked') return showWait('Acesso bloqueado', 'Essa conta não tem acesso ao Binder.', false);
   ME = {id:user.id, email:user.email, name:prof.name || '', admin:!!prof.is_admin};
+  try{ localStorage.setItem(meKey, JSON.stringify(ME)); }catch(_){}
+  loadSyncedBefore = loadSynced();
   try{ await cloudLoad(); }
-  catch(e){
-    let cached = null; try{ cached = JSON.parse(localStorage.getItem(cacheKey())); }catch(_){}
-    if(!cached) return showWait('Sem conexão', 'Não consegui carregar sua coleção. Verifique a internet e tente de novo.');
-    S = cached; migrate(); SYNC.last = null; toast('Sem internet: mostrando a última cópia (alterações não vão pra nuvem)');
-  }
+  catch(e){ if(!offlineStart()) return showWait('Sem conexão', 'Não consegui carregar sua coleção. Verifique a internet e tente de novo.'); }
   startApp();
   if(ME.admin) checkPending();
   pushRefresh();
 }
+function offlineStart(){
+  let cached = null; try{ cached = JSON.parse(localStorage.getItem(cacheKey())); }catch(_){}
+  if(!cached) return false;
+  S = cached; migrate();
+  SYNC.last = loadSyncedBefore || snapshot(); if(!loadSyncedBefore) saveSynced();
+  SYNC.failed = true;   // send when the connection comes back
+  toast('Sem internet: suas alterações ficam no aparelho e vão pra nuvem quando a conexão voltar');
+  return true;
+}
 async function boot(){
   if(!CLOUD) return LOCAL_AUTH.current().then(ok => ok ? startApp() : showLogin());
-  const {data:{session}} = await sb.auth.getSession();
+  let session = null, err = null;
+  try{ const r = await sb.auth.getSession(); session = r.data.session; err = r.error; }catch(e){ err = e; }
+  if(!session && (err || !navigator.onLine)){
+    // no internet and the login needs refreshing: use the account saved on this device
+    try{ const k = Object.keys(localStorage).find(k => /^sb-.*-auth-token$/.test(k)); const u = k && JSON.parse(localStorage.getItem(k))?.user;
+      if(u?.id && localStorage.getItem('binder.me.' + u.id)) return afterAuth(u); }catch(_){}
+  }
   if(!session) return showLogin('login');
   afterAuth(session.user);
 }
@@ -2344,12 +2367,25 @@ async function fetchAll(t){
   for(;;){ const {data, error} = await sb.from(t).select('id,data').eq('user_id', ME.id).range(from, from+999); if(error) throw error; out = out.concat(data); if(data.length < 1000) break; from += 1000; }
   return out;
 }
+let loadSyncedBefore = null;
 async function cloudLoad(){
   const [items, goms, payments, st] = await Promise.all([fetchAll('binder_items'), fetchAll('binder_goms'), fetchAll('binder_payments'), sb.from('binder_state').select('data').eq('user_id', ME.id).maybeSingle()]);
   if(st.error) throw st.error;
   S = {...(st.data?.data || {}), items:items.map(r=>r.data), goms:goms.map(r=>r.data), payments:payments.map(r=>r.data)};
   S.settings ||= {};
-  SYNC.last = snapshot();
+  SYNC.last = snapshot(); saveSynced();
+  // changes saved on this device that never reached the cloud (made without internet)
+  let cached = null; try{ cached = JSON.parse(localStorage.getItem(cacheKey())); }catch(_){}
+  const ch = localChanges(cached, loadSyncedBefore);
+  if(ch){
+    for(const t of ['items','goms','payments']){
+      const mine = new Map((cached[t]||[]).map(x => [x.id, x])), gone = new Set(ch[t].del);
+      S[t] = S[t].filter(x => !gone.has(x.id));
+      ch[t].up.forEach(id => { const ix = S[t].findIndex(x => x.id === id); if(ix >= 0) S[t][ix] = mine.get(id); else S[t].push(mine.get(id)); });
+    }
+    if(ch.state){ const {items, goms, payments, ...rest} = cached; S = {...rest, items:S.items, goms:S.goms, payments:S.payments}; }
+    toast('Enviando o que você mudou sem internet…');
+  }
   const empty = !items.length && !goms.length && !payments.length && !st.data;
   migrate();
   if(empty) await offerImport();
@@ -2375,11 +2411,42 @@ function photoSlots(fn){
   for(const o of [S.groupPhotos||{}, S.idolPhotos||{}]) Object.keys(o).forEach(k => fn(o[k], v => o[k] = v));
   (S.binders||[]).forEach(b => fn(b.cover, v => b.cover = v));
 }
-function snapshot(){
-  const m = a => new Map((a||[]).map(x => [x.id, JSON.stringify(x)]));
-  const {items, goms, payments, ...rest} = S, paths = new Set();
-  photoSlots(v => { if(typeof v==='string' && v.startsWith('sb:')) paths.add(v.slice(3)); });
-  return {items:m(items), goms:m(goms), payments:m(payments), state:JSON.stringify(rest), paths};
+function hash(str){   // short fingerprint of a record, to spot what changed
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(let i=0; i<str.length; i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+  return (h2>>>0).toString(36) + (h1>>>0).toString(36) + ':' + str.length.toString(36);
+}
+function snapshot(src = S){
+  const m = a => new Map((a||[]).map(x => [x.id, hash(JSON.stringify(x))]));
+  const {items, goms, payments, ...rest} = src, paths = new Set();
+  const keep = S; S = src; photoSlots(v => { if(typeof v==='string' && v.startsWith('sb:')) paths.add(v.slice(3)); }); S = keep;
+  return {items:m(items), goms:m(goms), payments:m(payments), state:hash(JSON.stringify(rest)), paths};
+}
+/* What the cloud has (as fingerprints), kept on the device so changes made
+   without internet can still be sent later, even after closing the app. */
+const syncedKey = () => 'binder.synced.' + (ME?.id||'');
+function saveSynced(){
+  const l = SYNC.last; if(!l || !ME) return;
+  try{ localStorage.setItem(syncedKey(), JSON.stringify({items:[...l.items], goms:[...l.goms], payments:[...l.payments], state:l.state, paths:[...l.paths]})); }catch(_){}
+}
+function loadSynced(){
+  try{ const o = JSON.parse(localStorage.getItem(syncedKey())); if(!o || !o.items) return null;
+    return {items:new Map(o.items), goms:new Map(o.goms), payments:new Map(o.payments), state:o.state, paths:new Set(o.paths||[])}; }catch(_){ return null; }
+}
+/* Changes in `local` since the last cloud save `base` (null = none). */
+function localChanges(local, base){
+  if(!local || !base) return null;
+  const cur = snapshot(local), ch = {n:0, state:cur.state !== base.state};
+  for(const t of ['items','goms','payments']){
+    const up = [], del = [];
+    cur[t].forEach((h, id) => { if(base[t].get(id) !== h) up.push(id); });
+    base[t].forEach((_, id) => { if(!cur[t].has(id)) del.push(id); });
+    ch[t] = {up, del}; ch.n += up.length + del.length;
+  }
+  if(ch.state) ch.n++;
+  return ch.n ? ch : null;
 }
 function dataBlob(d){ const [h, b] = d.split(','), bin = atob(b), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i); return new Blob([u8], {type:h.slice(5).split(';')[0]}); }
 async function uploadPending(){
@@ -2407,25 +2474,27 @@ const SYNC = {
       await uploadPending();
       const cur = snapshot();
       for(const t of ['items','goms','payments']){
-        const last = this.last[t], now = cur[t], up = [], del = [];
+        const last = this.last[t], now = cur[t], up = [], del = [], byId = new Map(S[t].map(x => [x.id, x]));
         now.forEach((js, id) => { if(last.get(id) !== js) up.push(id); });
         last.forEach((_, id) => { if(!now.has(id)) del.push(id); });
         for(let k=0; k<up.length; k+=300){ const ids = up.slice(k, k+300);
-          const {error} = await sb.from('binder_'+t).upsert(ids.map(id => ({user_id:ME.id, id, data:JSON.parse(now.get(id))})));
+          const {error} = await sb.from('binder_'+t).upsert(ids.map(id => ({user_id:ME.id, id, data:byId.get(id)})));
           if(error) throw error; ids.forEach(id => last.set(id, now.get(id))); }
         for(let k=0; k<del.length; k+=200){ const ids = del.slice(k, k+200);
           const {error} = await sb.from('binder_'+t).delete().eq('user_id', ME.id).in('id', ids);
           if(error) throw error; ids.forEach(id => last.delete(id)); }
       }
-      if(cur.state !== this.last.state){ const {error} = await sb.from('binder_state').upsert({user_id:ME.id, data:JSON.parse(cur.state)}); if(error) throw error; this.last.state = cur.state; }
+      if(cur.state !== this.last.state){ const {items, goms, payments, ...rest} = S; const {error} = await sb.from('binder_state').upsert({user_id:ME.id, data:rest}); if(error) throw error; this.last.state = cur.state; }
       const gone = [...this.last.paths].filter(p => !cur.paths.has(p));
       if(gone.length) await sb.storage.from('binder').remove(gone);
       this.last.paths = cur.paths;
+      saveSynced();
       if(this.failed){ this.failed = false; toast('Tudo salvo na nuvem'); }
     }catch(e){
       const msg = String(e?.message || e);
       if(/LIMITE_ITENS/.test(msg)) toast(`Limite de ${ITEM_LIMIT.toLocaleString('pt-BR')} itens atingido`);
       else if(!this.failed) toast('Não consegui salvar na nuvem agora. Tento de novo sozinho.');
+      saveSynced();
       this.failed = true; this.schedule(30000);
     }
     this.busy = false;
@@ -2434,6 +2503,7 @@ const SYNC = {
 };
 if(CLOUD){
   addEventListener('online', () => SYNC.failed && SYNC.schedule(500));
+  addEventListener('focus', () => SYNC.failed && navigator.onLine && SYNC.schedule(500));
   document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') SYNC.flush(); });
 }
 

@@ -646,16 +646,6 @@ body{ font-weight:500; }
   .item-card .card-actions .btn{ flex:1 1 40%; }
 }
 
-/* extra charges (frete inter, taxa) under the main price on available items */
-.price-extra{ display:block; font-size:11.5px; font-weight:700; color:var(--amber); line-height:1.3; white-space:nowrap; }
-.item-card .values-unclaimed .price-extra:first-of-type{ margin-top:1px; }
-@media (max-width:560px){ .price-extra{ font-size:10px; } }
-.item-card .item-buy-row{ flex-wrap:wrap; row-gap:3px; }
-.item-card .item-buy-row .values-unclaimed{ display:contents; }
-.item-card .item-buy-row .price-hero{ order:0; flex:none; }
-.item-card .item-buy-row .btn-buy{ order:1; }
-.item-card .item-buy-row .price-extra{ order:2; flex-basis:100%; text-align:left; margin-top:0; }
-
 /* ---------- C1 pink (dez/2026): mesmo visual do Binder, em rosa. Cores chapadas, sem degradê nem sombra ---------- */
 .mono{ font-variant-numeric:tabular-nums; letter-spacing:0; }
 .serif, .stat-value, .hero h1, .psum-value{ font-weight:500 !important; }
@@ -743,7 +733,18 @@ table{ border:1.5px solid var(--border); border-collapse:separate; border-spacin
 h3 > .ic, h4 > .ic{ width:.82em; height:.82em; vertical-align:-.09em; margin-right:.12em; stroke-width:1.75; color:var(--pink); }
 .item-photo-wrap .ic, .photo-preview .ic, .public-item-photo-placeholder .ic, .table-thumb-placeholder .ic{ color:var(--pink-dark); stroke-width:1.5; }
 .styled-select-arrow .ic{ display:block; width:15px; height:15px; }
+
+/* price area on available items: price centered with frete/taxa beside it, full-width button below.
+   It follows the chips (not pinned to the bottom), so prices line up across cards. */
+.item-card .item-buy-row{ margin-top:0; padding-top:12px; flex-direction:column; align-items:stretch; gap:9px; }
+.item-card .btn-buy{ flex:none; }
+.item-card .values-unclaimed, .item-card .item-buy-row .values-unclaimed{ flex-direction:row; align-items:center; justify-content:center; gap:9px; min-height:30px; }
+.price-extras{ display:flex; flex-direction:column; text-align:left; font-size:11px; font-weight:700; line-height:1.3; color:var(--amber); white-space:nowrap; }
+.item-card .chip-envio.is-empty{ display:none; }
+/* status chip always starts its own line */
+.item-card .badges::before{ content:""; order:1; flex-basis:100%; height:0; margin-top:-4px; }
+.item-card .chip-status, .item-card .chip-status ~ .badge{ order:2; }
 @media (max-width:560px){
-  .item-card .item-buy-row .price-hero{ font-size:16px; }
-  .item-card .btn-buy{ gap:4px; }
+  .item-card .values-unclaimed, .item-card .item-buy-row .values-unclaimed{ gap:6px; }
+  .price-extras{ font-size:9.5px; }
 }

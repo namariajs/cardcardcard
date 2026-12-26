@@ -42,8 +42,8 @@ export default function ItemCard({ item, showJoinerBadge, unclaimedView, onEdit,
         <div className="badges">
           {item.category && item.category !== '-' && <span className="badge neutral">{categoryLabel(itemCategories, item.category)}</span>}
           {item.grupo && item.grupo !== '-' && <span className="badge neutral">{item.grupo}</span>}
-          <span className="badge neutral">Status: {statusLabel('statusCeg', item.statusCeg)}</span>
-          <span className="badge neutral">Envio: {statusLabel('statusEnvio', item.statusEnvio)}</span>
+          <span className="badge neutral chip-status">Status: {statusLabel('statusCeg', item.statusCeg)}</span>
+          <span className={`badge neutral chip-envio${statusLabel('statusEnvio', item.statusEnvio) === '—' ? ' is-empty' : ''}`}>Envio: {statusLabel('statusEnvio', item.statusEnvio)}</span>
           {item.caixa && item.caixa !== '-' && <span className="badge neutral"><Package className="ic" aria-hidden="true" /> {item.caixa}</span>}
         </div>
         {showJoinerBadge && item.unclaimed && !hasPendingOrder ? (

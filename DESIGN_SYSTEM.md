@@ -18,6 +18,12 @@ consistent with itself everywhere (see **Cleanup needed** at the end).
 > `--amber-light #FFF1DC`. Inter/Outfit were replaced by DM Sans; see the
 > "Binder look" block at the end of `src/index.css`.
 
+> **Dec 26, 2026: C1 pink.** Replaces the lavender look above. Same style as Binder's C1
+> look, in pink: white page, flat colors, no gradients or shadows (`--shadow*` are `none`),
+> Libre Caslon Condensed for titles and big numbers, Figtree for text, Outfit for item
+> prices. Fonts are bundled in `src/assets/fonts`. See `:root` and the "C1 pink" block at
+> the end of `src/index.css` for current values.
+
 ## Colors
 
 All defined as CSS variables in `:root` (lines 2–20):

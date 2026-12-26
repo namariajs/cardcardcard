@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, Image as ImageIcon, Paperclip } from 'lucide-react';
 import { useState } from 'react';
 import { fmt } from '../../lib/format';
 
@@ -60,10 +61,10 @@ export default function PaymentSection({ form, payment, setPayment, total, onNex
           <div className="field full">
             <label>Comprovante (imagem ou PDF)</label>
             <div className="photo-upload-row">
-              <div className="photo-preview">{payment.receiptFile ? <span>📎</span> : <span>🖼️</span>}</div>
+              <div className="photo-preview">{payment.receiptFile ? <span><Paperclip className="ic" aria-hidden="true" /></span> : <span><ImageIcon className="ic" aria-hidden="true" /></span>}</div>
               <div className="photo-upload-actions">
                 <input type="file" id="receiptInput" accept="image/*,.pdf" style={{ display: 'none' }} onChange={handleFileChange} />
-                <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('receiptInput').click()}>📎 Escolher arquivo</button>
+                <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('receiptInput').click()}><Paperclip className="ic" aria-hidden="true" /> Escolher arquivo</button>
                 {payment.receiptFile && <span className="hint" style={{ margin: 0 }}>{payment.receiptFile.name}</span>}
               </div>
             </div>
@@ -82,8 +83,8 @@ export default function PaymentSection({ form, payment, setPayment, total, onNex
 
       {error && <p className="hint" style={{ color: 'var(--pink-deep)' }}>{error}</p>}
       <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-        <button className="btn btn-ghost" onClick={onBack}>← Voltar</button>
-        <button className="btn btn-primary" onClick={handleNext}>Continuar →</button>
+        <button className="btn btn-ghost" onClick={onBack}><ArrowLeft className="ic" aria-hidden="true" /> Voltar</button>
+        <button className="btn btn-primary" onClick={handleNext}>Continuar <ArrowRight className="ic" aria-hidden="true" /></button>
       </div>
     </div>
   );

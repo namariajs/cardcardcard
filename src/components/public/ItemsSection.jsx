@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, Image as ImageIcon } from 'lucide-react';
 import { useState } from 'react';
 import { fmt } from '../../lib/format';
 import ReceiptModal from '../shared/ReceiptModal';
@@ -7,7 +8,7 @@ function QtyStepper({ value, onChange, min = 0 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <button type="button" className="qty-stepper-btn" disabled={num <= min} onClick={() => onChange(Math.max(min, num - 1))}>−</button>
-      <span style={{ minWidth: 22, textAlign: 'center', fontWeight: 700, fontSize: 15, fontFamily: "'DM Sans',system-ui,sans-serif" }}>{num}</span>
+      <span style={{ minWidth: 22, textAlign: 'center', fontWeight: 700, fontSize: 15, fontFamily: "'Figtree',system-ui,sans-serif" }}>{num}</span>
       <button type="button" className="qty-stepper-btn" onClick={() => onChange(num + 1)}>+</button>
     </div>
   );
@@ -64,7 +65,7 @@ export default function ItemsSection({ formItems, selections, setSelections, onN
                   onClick={() => setViewingPhoto({ url: item.photo_url, name: item.name })}
                 />
               ) : (
-                <div className="public-item-photo-placeholder"><span>🖼️</span></div>
+                <div className="public-item-photo-placeholder"><span><ImageIcon className="ic" aria-hidden="true" /></span></div>
               )}
               <div className="item-content">
                 <div className="public-item-name">{item.name}</div>
@@ -106,8 +107,8 @@ export default function ItemsSection({ formItems, selections, setSelections, onN
       </div>
       {error && <p className="hint" style={{ color: 'var(--pink-deep)' }}>{error}</p>}
       <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-        <button className="btn btn-ghost" onClick={onBack}>← Voltar</button>
-        <button className="btn btn-primary" onClick={handleNext}>Continuar →</button>
+        <button className="btn btn-ghost" onClick={onBack}><ArrowLeft className="ic" aria-hidden="true" /> Voltar</button>
+        <button className="btn btn-primary" onClick={handleNext}>Continuar <ArrowRight className="ic" aria-hidden="true" /></button>
       </div>
       {viewingPhoto && <ReceiptModal imageUrl={viewingPhoto.url} title={viewingPhoto.name} onClose={() => setViewingPhoto(null)} />}
     </div>

@@ -1,3 +1,4 @@
+import { Link as LinkIcon, Package, Save, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { itemDisplayTitle, formatClaimDate } from '../../lib/format';
@@ -40,7 +41,7 @@ export default function ShipmentModal({ requestId, onClose }) {
   return (
     <>
       <Modal onClose={onClose} maxWidth={640}>
-        <h3>📦 Itens combinados — {req.joiner}</h3>
+        <h3><Package className="ic" aria-hidden="true" /> Itens combinados — {req.joiner}</h3>
         <p className="hint">{its.length} {its.length === 1 ? 'item' : 'itens'} · Solicitado em {formatClaimDate(req.submittedAt)}{req.status === 'PROCESSADO' ? ' · Já processado' : ''}</p>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(2,1fr)' }}>
           {its.map((it) => (
@@ -84,25 +85,25 @@ export default function ShipmentModal({ requestId, onClose }) {
             <label>Código de rastreio (Correios)</label>
             <div style={{ display: 'flex', gap: 8 }}>
               <input placeholder="Ex: AB123456789BR" style={{ flex: 1 }} value={rastreio} onChange={(e) => setRastreio(e.target.value)} />
-              <button className="btn btn-outline" type="button" onClick={openCorreios}>🔗 Ver nos Correios</button>
+              <button className="btn btn-outline" type="button" onClick={openCorreios}><LinkIcon className="ic" aria-hidden="true" /> Ver nos Correios</button>
             </div>
             <div className="caixa-hint">{req.pagFrete === 'PAGO' ? 'Assim que salvo, o joiner vê esse código na aba Frete Nacional.' : 'O joiner só vê esse código depois que o pagamento do frete for confirmado.'}</div>
           </div>
         )}
 
         <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-          <button className="btn btn-danger" onClick={() => setConfirmingCancel(true)}>🗑 Cancelar solicitação</button>
+          <button className="btn btn-danger" onClick={() => setConfirmingCancel(true)}><Trash2 className="ic" aria-hidden="true" /> Cancelar solicitação</button>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn btn-ghost" onClick={onClose}>Fechar</button>
-            {req.status === 'PROCESSADO' && <button className="btn btn-primary" onClick={saveRastreio}>💾 Salvar rastreio</button>}
-            <button className="btn btn-primary" onClick={applyFrete}>💾 Salvar valor do frete</button>
+            {req.status === 'PROCESSADO' && <button className="btn btn-primary" onClick={saveRastreio}><Save className="ic" aria-hidden="true" /> Salvar rastreio</button>}
+            <button className="btn btn-primary" onClick={applyFrete}><Save className="ic" aria-hidden="true" /> Salvar valor do frete</button>
           </div>
         </div>
       </Modal>
 
       {confirmingCancel && (
         <ConfirmModal
-          title="🗑 Cancelar solicitação?"
+          title="Cancelar solicitação?"
           message="Os itens voltam a ficar disponíveis para uma nova solicitação de envio. Essa ação não pode ser desfeita."
           confirmLabel="Sim, cancelar"
           onCancel={() => setConfirmingCancel(false)}

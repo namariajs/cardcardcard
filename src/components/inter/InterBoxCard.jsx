@@ -1,3 +1,4 @@
+import { ChevronDown, Pencil, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { interBoxFreteTotal, interBoxTaxaTotal } from '../../lib/calc';
@@ -8,7 +9,7 @@ import ConfirmModal from '../shared/ConfirmModal';
 function SectionHeader({ open, onClick, label }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', userSelect: 'none' }} onClick={onClick}>
-      <span style={{ fontSize: 10, color: 'var(--pink-deep)', display: 'inline-block', transition: 'transform .15s ease', transform: `rotate(${open ? '0deg' : '-90deg'})` }}>▾</span>
+      <span style={{ fontSize: 10, color: 'var(--pink-deep)', display: 'inline-block', transition: 'transform .15s ease', transform: `rotate(${open ? '0deg' : '-90deg'})` }}><ChevronDown className="ic" aria-hidden="true" /></span>
       <b>{label}</b>
     </div>
   );
@@ -107,19 +108,19 @@ export default function InterBoxCard({ box, onOpenItemDetail }) {
     <div className="panel-summary">
       <div className="panel-summary-head">
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 14 }}>✎</span>
+          <span style={{ fontSize: 14 }}><Pencil className="ic" aria-hidden="true" /></span>
           <input
             type="text"
             title="Clique para renomear a caixa"
             defaultValue={box.name}
             onBlur={(e) => renameBox(e.target.value)}
-            style={{ fontFamily: "'DM Sans',system-ui,sans-serif", fontWeight: 700, fontSize: 16.5, color: 'var(--pink-deep)', border: '1px dashed var(--pink-light)', background: '#fff', padding: '6px 10px', borderRadius: 10, minWidth: 180 }}
+            style={{ fontFamily: "'Figtree',system-ui,sans-serif", fontWeight: 700, fontSize: 16.5, color: 'var(--pink-deep)', border: '1px dashed var(--pink-light)', background: '#fff', padding: '6px 10px', borderRadius: 10, minWidth: 180 }}
           />
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="badge neutral">{its.length} {its.length === 1 ? 'item' : 'itens'}</span>
           <span className="badge pago">Total: {fmt(grandTotal)}</span>
-          <button className="btn btn-danger" style={{ padding: '6px 10px', fontSize: 11.5 }} onClick={() => setConfirmingDeleteBox(true)}>🗑 Excluir caixa</button>
+          <button className="btn btn-danger" style={{ padding: '6px 10px', fontSize: 11.5 }} onClick={() => setConfirmingDeleteBox(true)}><Trash2 className="ic" aria-hidden="true" /> Excluir caixa</button>
         </div>
       </div>
 
@@ -145,7 +146,7 @@ export default function InterBoxCard({ box, onOpenItemDetail }) {
                     <option value="">Sem categoria</option>
                     {(box.categories || []).map((cat) => <option key={cat.id} value={cat.id}>{cat.name || '(sem nome)'}</option>)}
                   </select>
-                  <button className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => setConfirmingRemoveItem(it)}>✕ Remover</button>
+                  <button className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => setConfirmingRemoveItem(it)}><X className="ic" aria-hidden="true" /> Remover</button>
                 </div>
               </div>
             );
@@ -173,7 +174,7 @@ export default function InterBoxCard({ box, onOpenItemDetail }) {
                   <span style={{ fontSize: 11.5, color: 'var(--ink-soft)', whiteSpace: 'nowrap', minWidth: 120 }}>
                     × {count} {count === 1 ? 'item' : 'itens'} = {fmt((Number(cat.value) || 0) * count)}
                   </span>
-                  <button className="btn btn-ghost" style={{ padding: '6px 10px', fontSize: 11 }} onClick={() => setConfirmingRemoveCat(cat)}>🗑</button>
+                  <button className="btn btn-ghost" style={{ padding: '6px 10px', fontSize: 11 }} onClick={() => setConfirmingRemoveCat(cat)} aria-label="Remover" title="Remover"><Trash2 className="ic" aria-hidden="true" /></button>
                 </div>
               );
             })}

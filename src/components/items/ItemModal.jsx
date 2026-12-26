@@ -1,3 +1,4 @@
+import { Camera, Check, Image as ImageIcon, Lightbulb, Link as LinkIcon, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { resolveJoinerInput } from '../../lib/joiners';
@@ -49,9 +50,9 @@ export default function ItemModal({ itemId, duplicateFrom, onClose }) {
   const joinerHint = useMemo(() => {
     const r = resolveJoinerInput(registry, form.joiner);
     if (!r.value) return null;
-    if (r.match) return { text: `✓ Cadastrado: ${r.match.apelido}${r.match.nomeCompleto ? ' — ' + r.match.nomeCompleto : ''} (${r.match.social})`, color: '#2F5C40' };
-    if (r.viaPhone) return { text: '⚠ Telefone não encontrado no Cadastro de Joiners', color: 'var(--pink-deep)' };
-    return { text: '⚠ Este @ ainda não está no Cadastro de Joiners', color: 'var(--pink-deep)' };
+    if (r.match) return { text: <><Check className="ic" aria-hidden="true" /> Cadastrado: {r.match.apelido}{r.match.nomeCompleto ? ' — ' + r.match.nomeCompleto : ''} ({r.match.social})</>, color: '#2F5C40' };
+    if (r.viaPhone) return { text: <><TriangleAlert className="ic" aria-hidden="true" /> Telefone não encontrado no Cadastro de Joiners</>, color: 'var(--pink-deep)' };
+    return { text: <><TriangleAlert className="ic" aria-hidden="true" /> Este @ ainda não está no Cadastro de Joiners</>, color: 'var(--pink-deep)' };
   }, [form.joiner, registry]);
 
   const joinerOptions = useMemo(() => registry.map((r) => ({ value: r.social, label: `${r.apelido}${r.phone ? ' — ' + r.phone : ''}` })), [registry]);
@@ -185,12 +186,12 @@ export default function ItemModal({ itemId, duplicateFrom, onClose }) {
         <div className="field full">
           <label>Foto do item</label>
           <div className="photo-upload-row">
-            <div className="photo-preview">{photoUrl ? <img src={photoUrl} alt="" /> : <span>🖼️</span>}</div>
+            <div className="photo-preview">{photoUrl ? <img src={photoUrl} alt="" /> : <span><ImageIcon className="ic" aria-hidden="true" /></span>}</div>
             <div className="photo-upload-actions">
               <input type="file" id="photoInput" accept="image/*" style={{ display: 'none' }} onChange={handlePhotoChange} />
-              <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('photoInput').click()}>📷 Escolher foto</button>
+              <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('photoInput').click()}><Camera className="ic" aria-hidden="true" /> Escolher foto</button>
               {(existing?.hasPhoto || photoUrl) && (
-                <button type="button" className="btn btn-danger" onClick={handleRemovePhoto}>🗑 Remover foto</button>
+                <button type="button" className="btn btn-danger" onClick={handleRemovePhoto}><Trash2 className="ic" aria-hidden="true" /> Remover foto</button>
               )}
             </div>
           </div>
@@ -218,8 +219,8 @@ export default function ItemModal({ itemId, duplicateFrom, onClose }) {
               <input type="text" placeholder="Nome da nova categoria" autoFocus style={{ flex: 1 }}
                 value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleAddCategory(); if (e.key === 'Escape') { setAddingCategory(false); setNewCategoryName(''); } }} />
-              <button type="button" className="btn btn-sage" style={{ padding: '7px 12px' }} onClick={handleAddCategory}>✓</button>
-              <button type="button" className="btn btn-ghost" style={{ padding: '7px 12px' }} onClick={() => { setAddingCategory(false); setNewCategoryName(''); }}>✕</button>
+              <button type="button" className="btn btn-sage" style={{ padding: '7px 12px' }} onClick={handleAddCategory} aria-label="Salvar" title="Salvar"><Check className="ic" aria-hidden="true" /></button>
+              <button type="button" className="btn btn-ghost" style={{ padding: '7px 12px' }} onClick={() => { setAddingCategory(false); setNewCategoryName(''); }} aria-label="Cancelar" title="Cancelar"><X className="ic" aria-hidden="true" /></button>
             </div>
           )}
         </div>
@@ -325,15 +326,15 @@ export default function ItemModal({ itemId, duplicateFrom, onClose }) {
           <label>Caixa (lote de envio)</label>
           <AutocompleteInput placeholder="Ex: Caixa 3"
             value={form.caixa === '-' ? '' : form.caixa} onChange={(v) => set('caixa', v)} options={caixaOptions} />
-          <div className="caixa-hint">{showCaixaHint ? '💡 Este item está a caminho do Brasil — associe a uma caixa para acompanhar o lote.' : ''}</div>
+          <div className="caixa-hint">{showCaixaHint ? <><Lightbulb className="ic" aria-hidden="true" /> Este item está a caminho do Brasil — associe a uma caixa para acompanhar o lote.</> : ''}</div>
         </div>
 
         <div className="field full">
           <label>Rastreio</label>
           <input placeholder="-" value={form.rastreio} onChange={(e) => set('rastreio', e.target.value)} />
           <div className="track-row">
-            <button className="btn btn-outline" type="button" onClick={openCorreios}>🔗 Ver nos Correios</button>
-            <button className="btn btn-sage" type="button" onClick={markDelivered}>✓ Marcar como entregue</button>
+            <button className="btn btn-outline" type="button" onClick={openCorreios}><LinkIcon className="ic" aria-hidden="true" /> Ver nos Correios</button>
+            <button className="btn btn-sage" type="button" onClick={markDelivered}><Check className="ic" aria-hidden="true" /> Marcar como entregue</button>
           </div>
           {trackMsg && <div className={`track-msg ${trackMsg.kind}`}>{trackMsg.text}</div>}
         </div>

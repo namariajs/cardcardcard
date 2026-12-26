@@ -1,3 +1,4 @@
+import { Globe, Package } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { interBoxForItem } from '../../lib/calc';
@@ -64,15 +65,15 @@ export default function InterTab() {
   return (
     <>
       <div className="panel-intro">
-        <h3>🌍 Caixas Internacionais</h3>
+        <h3><Globe className="ic" aria-hidden="true" /> Caixas Internacionais</h3>
         <p>Selecione itens abaixo e agrupe-os numa caixa de envio internacional. Depois, quebre o valor total da caixa por categoria (ex: Photocard, Merch) — cada categoria tem um valor que você define, e a soma delas é o total da caixa.</p>
       </div>
 
       <div className="gom-claims-box">
-        <h3>📦 Itens sem caixa internacional</h3>
+        <h3><Package className="ic" aria-hidden="true" /> Itens sem caixa internacional</h3>
         <p>{unassigned.length} {unassigned.length === 1 ? 'item' : 'itens'} ainda não {unassigned.length === 1 ? 'associado' : 'associados'} a uma caixa internacional.</p>
         {unassigned.length === 0 ? (
-          <div className="empty" style={{ marginTop: 10 }}><b>Tudo associado! 🎉</b>Todos os itens já estão em alguma caixa internacional.</div>
+          <div className="empty" style={{ marginTop: 10 }}><b>Tudo associado!</b>Todos os itens já estão em alguma caixa internacional.</div>
         ) : (
           <>
             <div className="panel-toolbar" style={{ marginTop: 10, marginBottom: 0 }}>
@@ -100,7 +101,7 @@ export default function InterTab() {
                 <option value="">+ Nova caixa internacional</option>
                 {interBoxes.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
-              <button className="btn btn-primary" onClick={handleAssign}>📦 Adicionar à caixa</button>
+              <button className="btn btn-primary" onClick={handleAssign}><Package className="ic" aria-hidden="true" /> Adicionar à caixa</button>
             </div>
           </>
         )}

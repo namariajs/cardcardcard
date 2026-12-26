@@ -1,3 +1,4 @@
+import { Banknote, Bell, Check, CreditCard, FileText, Link as LinkIcon, Package, Paperclip, Search, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -200,7 +201,7 @@ export default function PaymentsTab() {
     <>
       {unlocked && pendingSubmissions.length > 0 && (
         <div className="gom-claims-box">
-          <h3>📝 Respostas de formulário aguardando aprovação</h3>
+          <h3><FileText className="ic" aria-hidden="true" /> Respostas de formulário aguardando aprovação</h3>
           <p>Aprovar cria os itens automaticamente (já marcados como pagos); rejeitar não cria nada.</p>
           {pendingSubmissions.map((s) => {
             const isProcessing = processingSubmissionIds.has(s.id);
@@ -215,10 +216,10 @@ export default function PaymentsTab() {
                   {s.comments && <><br />Obs.: {s.comments}</>}
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {s.receipt_file_url && <a className="btn btn-outline" href={s.receipt_file_url} target="_blank" rel="noopener noreferrer">📎 Ver comprovante</a>}
-                  {s.receipt_drive_link && <a className="btn btn-outline" href={s.receipt_drive_link} target="_blank" rel="noopener noreferrer">🔗 Link Drive</a>}
-                  <button className="btn btn-danger" disabled={isProcessing} onClick={() => handleRejectSubmission(s)}>✕ Rejeitar</button>
-                  <button className="btn btn-sage" disabled={isProcessing} onClick={() => handleApproveSubmission(s)}>✔ Aprovar</button>
+                  {s.receipt_file_url && <a className="btn btn-outline" href={s.receipt_file_url} target="_blank" rel="noopener noreferrer"><Paperclip className="ic" aria-hidden="true" /> Ver comprovante</a>}
+                  {s.receipt_drive_link && <a className="btn btn-outline" href={s.receipt_drive_link} target="_blank" rel="noopener noreferrer"><LinkIcon className="ic" aria-hidden="true" /> Link Drive</a>}
+                  <button className="btn btn-danger" disabled={isProcessing} onClick={() => handleRejectSubmission(s)}><X className="ic" aria-hidden="true" /> Rejeitar</button>
+                  <button className="btn btn-sage" disabled={isProcessing} onClick={() => handleApproveSubmission(s)}><Check className="ic" aria-hidden="true" /> Aprovar</button>
                 </div>
               </div>
             );
@@ -228,7 +229,7 @@ export default function PaymentsTab() {
 
       {unlocked && (
         <div className="gom-claims-box">
-          <h3>🔔 Pagamentos aguardando verificação</h3>
+          <h3><Bell className="ic" aria-hidden="true" /> Pagamentos aguardando verificação</h3>
           <p>{groupedClaims.length === 0 ? 'Nenhum aviso de pagamento pendente no momento.' : 'Confira os detalhes de cada aviso e confirme com um clique.'}</p>
           {groupedClaims.map((group) => {
             const first = group[0];
@@ -269,8 +270,8 @@ export default function PaymentsTab() {
                   {first.note && <div>Obs.: {first.note}</div>}
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {first.hasReceipt && <button className="btn btn-outline" onClick={() => setViewingReceiptClaim(first)}>📎 Ver comprovante</button>}
-                  <button className="btn btn-sage" onClick={() => (first.batchId ? confirmBatchPaymentClaim(first.batchId) : confirmPaymentClaim(first.id))}>✔ Confirmar pagamento</button>
+                  {first.hasReceipt && <button className="btn btn-outline" onClick={() => setViewingReceiptClaim(first)}><Paperclip className="ic" aria-hidden="true" /> Ver comprovante</button>}
+                  <button className="btn btn-sage" onClick={() => (first.batchId ? confirmBatchPaymentClaim(first.batchId) : confirmPaymentClaim(first.id))}><Check className="ic" aria-hidden="true" /> Confirmar pagamento</button>
                 </div>
               </div>
             );
@@ -279,7 +280,7 @@ export default function PaymentsTab() {
       )}
 
       <div className="panel-intro">
-        <h3>💳 Avisar pagamento</h3>
+        <h3><CreditCard className="ic" aria-hidden="true" /> Avisar pagamento</h3>
         <p>Digite seu @ ou telefone para ver seus itens pendentes e avisar quando pagar.</p>
         <p style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: -10 }}>
           Pagou mais de um item de uma vez? Selecione todos os itens e envie um único aviso com o comprovante.
@@ -287,8 +288,8 @@ export default function PaymentsTab() {
         <div className="panel-lookup-row">
           <input type="text" placeholder="@seuusuario ou telefone (ex: 11912345678)" value={inputDraft}
             onChange={(e) => setInputDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') doLookup(); }} />
-          <button className="btn btn-primary" onClick={doLookup}>🔎 Ver meus pagamentos</button>
-          {handle && <button className="btn btn-ghost" onClick={() => { setHandle(''); setInputDraft(''); clearSelection(); }}>✕ Limpar</button>}
+          <button className="btn btn-primary" onClick={doLookup}><Search className="ic" aria-hidden="true" /> Ver meus pagamentos</button>
+          {handle && <button className="btn btn-ghost" onClick={() => { setHandle(''); setInputDraft(''); clearSelection(); }}><X className="ic" aria-hidden="true" /> Limpar</button>}
         </div>
       </div>
 
@@ -296,7 +297,7 @@ export default function PaymentsTab() {
         <div className="empty"><b>Nenhum item encontrado para {handle}</b>Confira se digitou o @ ou telefone certinho.</div>
       )}
       {handle && (mine.length > 0 || myShipments.length > 0) && withPending.length === 0 && myShipments.length === 0 && (
-        <div className="empty"><b>Tudo certo por aqui! 🎉</b>Você não tem nenhum pagamento pendente no momento.</div>
+        <div className="empty"><b>Tudo certo por aqui!</b>Você não tem nenhum pagamento pendente no momento.</div>
       )}
 
       {withPending.map(({ it, fields }) => (
@@ -332,9 +333,9 @@ export default function PaymentsTab() {
       {batchModeActive && (
         <div className="pay-card" style={{ position: 'sticky', bottom: 14, zIndex: 5 }}>
           <div className="pay-card-head">
-            <h4>💸 Avisar pagamento em lote</h4>
+            <h4><Banknote className="ic" aria-hidden="true" /> Avisar pagamento em lote</h4>
             <span style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--pink-deep)', fontFamily: "'DM Sans',system-ui,sans-serif" }}>
+              <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--pink-deep)', fontFamily: "'Figtree',system-ui,sans-serif" }}>
                 Total: {fmt(selectedTotal)}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--ink-soft)' }}>{selectedEntries.length} itens selecionados</div>
@@ -347,11 +348,11 @@ export default function PaymentsTab() {
             </select>
             <input type="text" placeholder="Observação (opcional)" style={{ minWidth: 160 }} value={batchNote} onChange={(e) => setBatchNote(e.target.value)} />
             <label className="btn btn-ghost" style={{ margin: 0 }}>
-              {batchFile ? `📎 ${batchFile.name}` : '📎 Anexar comprovante'}
+              {batchFile ? <><Paperclip className="ic" aria-hidden="true" /> {batchFile.name}</> : <><Paperclip className="ic" aria-hidden="true" /> Anexar comprovante</>}
               <input type="file" accept="image/*,application/pdf" style={{ display: 'none' }} onChange={(e) => setBatchFile(e.target.files[0] || null)} />
             </label>
             <button className="btn btn-primary" disabled={batchSubmitting} onClick={handleSubmitBatchClaim}>
-              {batchSubmitting ? 'Enviando...' : `💸 Avisar que paguei (${selectedEntries.length})`}
+              {batchSubmitting ? 'Enviando...' : <><Banknote className="ic" aria-hidden="true" /> Avisar que paguei ({selectedEntries.length})</>}
             </button>
           </div>
         </div>
@@ -362,7 +363,7 @@ export default function PaymentsTab() {
         return (
           <div className="pay-card" key={r.id}>
             <div className="pay-card-head">
-              <h4>📦 Envio combinado</h4>
+              <h4><Package className="ic" aria-hidden="true" /> Envio combinado</h4>
               <span>{r.itemIds.length} {r.itemIds.length === 1 ? 'item' : 'itens'} · Solicitado em {formatClaimDate(r.submittedAt)}</span>
             </div>
             <PayFieldRow
@@ -376,7 +377,7 @@ export default function PaymentsTab() {
             />
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
               <button className="btn btn-ghost" style={{ padding: '6px 10px', fontSize: 11.5, color: 'var(--pink-deep)' }} onClick={() => setCancelingShipId(r.id)}>
-                🗑 Cancelar solicitação de envio
+                <Trash2 className="ic" aria-hidden="true" /> Cancelar solicitação de envio
               </button>
             </div>
           </div>
@@ -386,7 +387,7 @@ export default function PaymentsTab() {
       {viewingReceiptClaim && <ReceiptModal claim={viewingReceiptClaim} onClose={() => setViewingReceiptClaim(null)} />}
       {cancelingShipId && (
         <ConfirmModal
-          title="🗑 Cancelar solicitação de envio?"
+          title="Cancelar solicitação de envio?"
           message="Os itens combinados voltam a ficar disponíveis para uma nova solicitação de envio. Essa ação não pode ser desfeita."
           confirmLabel="Sim, cancelar"
           onCancel={() => setCancelingShipId(null)}

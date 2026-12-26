@@ -1,3 +1,4 @@
+import { PartyPopper } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
@@ -168,7 +169,7 @@ export default function PublicFormPage() {
         )}
         {step === 'success' && (
           <div className="form-section" style={{ textAlign: 'center', padding: '24px 0' }}>
-            <div style={{ fontSize: 72, marginBottom: 14 }}>🎉</div>
+            <div style={{ fontSize: 72, marginBottom: 14 }}><PartyPopper className="ic" aria-hidden="true" /></div>
             <h3 style={{ fontSize: 28, marginBottom: 10 }}>Formulário enviado!</h3>
             {form.thank_you_text && <p style={{ fontSize: 15.5, color: 'var(--ink)', maxWidth: 420, margin: '0 auto', lineHeight: 1.6 }}>{form.thank_you_text}</p>}
           </div>

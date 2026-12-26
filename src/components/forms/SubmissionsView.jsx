@@ -1,3 +1,4 @@
+import { ArrowLeft, Check, Download, Image as ImageIcon, Link as LinkIcon, Paperclip, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { fmt, formatClaimDate } from '../../lib/format';
@@ -104,12 +105,12 @@ export default function SubmissionsView({ form, onBack }) {
   return (
     <>
       <div className="registry-toolbar">
-        <button className="btn btn-ghost" onClick={onBack}>← Voltar</button>
+        <button className="btn btn-ghost" onClick={onBack}><ArrowLeft className="ic" aria-hidden="true" /> Voltar</button>
         <h3 style={{ margin: 0 }}>{formRow.title}</h3>
         <span className="spacer" />
-        <button className="btn btn-ghost" onClick={handleExport} disabled={submissions.length === 0}>⬇ Exportar CSV</button>
+        <button className="btn btn-ghost" onClick={handleExport} disabled={submissions.length === 0}><Download className="ic" aria-hidden="true" /> Exportar CSV</button>
         <button className="btn btn-sage" onClick={toggleStatus}>{formRow.status === 'open' ? 'Encerrar formulário' : 'Reabrir formulário'}</button>
-        <button className="btn btn-danger" onClick={() => setDeleting(true)}>🗑 Remover formulário</button>
+        <button className="btn btn-danger" onClick={() => setDeleting(true)}><Trash2 className="ic" aria-hidden="true" /> Remover formulário</button>
       </div>
 
       {!loaded ? null : submissions.length === 0 ? (
@@ -150,7 +151,7 @@ export default function SubmissionsView({ form, onBack }) {
                               onClick={() => setViewingImage({ url: si.form_items.photo_url, title: label })}
                             />
                           ) : (
-                            <span className="table-thumb table-thumb-placeholder">🖼️</span>
+                            <span className="table-thumb table-thumb-placeholder"><ImageIcon className="ic" aria-hidden="true" /></span>
                           )}
                           <span>{label} x{si.quantity || 1}</span>
                         </div>
@@ -159,21 +160,21 @@ export default function SubmissionsView({ form, onBack }) {
                   </td>
                   <td>{s.payment_method === 'pix' ? 'Pix' : 'Cartão'}<br />{fmt(s.amount_paid)}</td>
                   <td>
-                    {s.receipt_file_url && <button className="btn btn-outline" onClick={() => setViewingImage({ url: s.receipt_file_url, title: 'Comprovante' })}>📎 Ver comprovante</button>}
-                    {s.receipt_drive_link && <><br /><a href={s.receipt_drive_link} target="_blank" rel="noopener noreferrer">🔗 Link Drive</a></>}
+                    {s.receipt_file_url && <button className="btn btn-outline" onClick={() => setViewingImage({ url: s.receipt_file_url, title: 'Comprovante' })}><Paperclip className="ic" aria-hidden="true" /> Ver comprovante</button>}
+                    {s.receipt_drive_link && <><br /><a href={s.receipt_drive_link} target="_blank" rel="noopener noreferrer"><LinkIcon className="ic" aria-hidden="true" /> Link Drive</a></>}
                     {!s.receipt_file_url && !s.receipt_drive_link && '—'}
                   </td>
                   <td style={{ maxWidth: 200 }}>{s.comments || '—'}</td>
-                  <td>{s.joined_group ? '✓' : '—'}</td>
+                  <td>{s.joined_group ? <Check className="ic" aria-label="Sim" /> : '—'}</td>
                   <td style={{ fontSize: 11.5 }}>{formatClaimDate(s.created_at)}</td>
                   <td>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                       <input type="checkbox" checked={!!s.manually_processed} onChange={() => toggleProcessed(s)} />
-                      {s.manually_processed && <span className="checkbox-label-text" style={{ color: '#2F5C40', fontWeight: 700 }}>✓</span>}
+                      {s.manually_processed && <span className="checkbox-label-text" style={{ color: '#2F5C40', fontWeight: 700 }}><Check className="ic" aria-hidden="true" /></span>}
                     </label>
                   </td>
                   <td>
-                    <button className="btn btn-danger" style={{ padding: '5px 8px' }} onClick={() => setDeletingSubmissionId(s.id)}>🗑</button>
+                    <button className="btn btn-danger" style={{ padding: '5px 8px' }} onClick={() => setDeletingSubmissionId(s.id)} aria-label="Remover" title="Remover"><Trash2 className="ic" aria-hidden="true" /></button>
                   </td>
                 </tr>
               ))}

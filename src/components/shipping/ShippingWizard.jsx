@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, Package } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { itemDisplayTitle, formatCEP, formatCPF } from '../../lib/format';
@@ -29,7 +30,7 @@ export default function ShippingWizard({ itemIds, joiner, onClose, onDone }) {
   if (step === 'success') {
     return (
       <Modal onClose={() => { onClose(); onDone?.(); }} maxWidth={440}>
-        <div style={{ fontSize: 40, marginBottom: 6, textAlign: 'center' }}>📦</div>
+        <div style={{ fontSize: 40, marginBottom: 6, textAlign: 'center' }}><Package className="ic" aria-hidden="true" /></div>
         <h3 style={{ textAlign: 'center' }}>Solicitação concluída</h3>
         <p className="hint" style={{ marginBottom: 0, textAlign: 'center' }}>Solicitação concluída. Seus itens serão embalados e o seu frete calculado em breve.</p>
         <div className="modal-actions" style={{ justifyContent: 'center' }}>
@@ -42,7 +43,7 @@ export default function ShippingWizard({ itemIds, joiner, onClose, onDone }) {
   if (step === 'confirm') {
     return (
       <Modal onClose={onClose} maxWidth={520}>
-        <h3>📦 Confirmar solicitação de envio</h3>
+        <h3><Package className="ic" aria-hidden="true" /> Confirmar solicitação de envio</h3>
         <p className="hint">Você selecionou {its.length} {its.length === 1 ? 'item' : 'itens'} para solicitar o envio nacional:</p>
         <ul style={{ margin: '10px 0 18px', paddingLeft: 20, fontSize: 13.5, color: 'var(--ink-soft)' }}>
           {its.map((it) => <li key={it.id}>{itemDisplayTitle(it)}</li>)}
@@ -50,7 +51,7 @@ export default function ShippingWizard({ itemIds, joiner, onClose, onDone }) {
         <p className="hint" style={{ marginBottom: 0 }}>No próximo passo você vai preencher os dados de entrega. Deseja continuar?</p>
         <div className="modal-actions">
           <button className="btn btn-ghost" onClick={onClose}>Voltar</button>
-          <button className="btn btn-primary" onClick={() => setStep('form')}>Continuar →</button>
+          <button className="btn btn-primary" onClick={() => setStep('form')}>Continuar <ArrowRight className="ic" aria-hidden="true" /></button>
         </div>
       </Modal>
     );
@@ -58,7 +59,7 @@ export default function ShippingWizard({ itemIds, joiner, onClose, onDone }) {
 
   return (
     <Modal onClose={onClose} maxWidth={640}>
-      <h3>📦 Dados para envio nacional</h3>
+      <h3><Package className="ic" aria-hidden="true" /> Dados para envio nacional</h3>
       <p className="hint">Preencha os dados de entrega para os itens combinados.</p>
       {error && <p className="hint" style={{ color: 'var(--pink-deep)' }}>{error}</p>}
       <div className="form-grid">
@@ -87,8 +88,8 @@ export default function ShippingWizard({ itemIds, joiner, onClose, onDone }) {
         </div>
       </div>
       <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-        <button className="btn btn-ghost" onClick={() => setStep('confirm')}>← Voltar</button>
-        <button className="btn btn-primary" onClick={handleSubmit}>📦 Confirmar solicitação</button>
+        <button className="btn btn-ghost" onClick={() => setStep('confirm')}><ArrowLeft className="ic" aria-hidden="true" /> Voltar</button>
+        <button className="btn btn-primary" onClick={handleSubmit}><Package className="ic" aria-hidden="true" /> Confirmar solicitação</button>
       </div>
     </Modal>
   );

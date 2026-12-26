@@ -1,3 +1,4 @@
+import { Check, Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -72,7 +73,7 @@ export default function ImportJoinersFromItemsModal({ onClose }) {
   if (result) {
     return (
       <Modal onClose={onClose} maxWidth={480}>
-        <h3>📥 Importar joiners dos itens</h3>
+        <h3><Download className="ic" aria-hidden="true" /> Importar joiners dos itens</h3>
         <div className="modal-success-msg">
           {result.imported} {result.imported === 1 ? 'joiner importado' : 'joiners importados'} para o Cadastro.
         </div>
@@ -97,7 +98,7 @@ export default function ImportJoinersFromItemsModal({ onClose }) {
   if (missingHandles.length === 0) {
     return (
       <Modal onClose={onClose} maxWidth={480}>
-        <h3>📥 Importar joiners dos itens</h3>
+        <h3><Download className="ic" aria-hidden="true" /> Importar joiners dos itens</h3>
         <EmptyState title="Nada para importar">
           {handles.length === 0
             ? 'Nenhum item reivindicado tem um joiner ainda.'
@@ -112,7 +113,7 @@ export default function ImportJoinersFromItemsModal({ onClose }) {
 
   return (
     <Modal onClose={onClose} maxWidth={480}>
-      <h3>📥 Importar joiners dos itens</h3>
+      <h3><Download className="ic" aria-hidden="true" /> Importar joiners dos itens</h3>
       <p className="hint">
         Esses @ apareceram como joiner em algum item mas nunca foram formalmente cadastrados. Apelido e @ serão preenchidos com o próprio handle — WhatsApp fica em branco (edite depois se quiser). Desmarque quem não quiser importar.
       </p>
@@ -125,7 +126,7 @@ export default function ImportJoinersFromItemsModal({ onClose }) {
           >
             <span className="mono">{r.handle}</span>
             {r.alreadyRegistered ? (
-              <span className="badge pago">✓ já cadastrado</span>
+              <span className="badge pago"><Check className="ic" aria-hidden="true" /> já cadastrado</span>
             ) : (
               <input type="checkbox" checked={checked.has(r.handle)} onChange={() => toggle(r.handle)} />
             )}

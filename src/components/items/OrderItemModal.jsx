@@ -1,3 +1,4 @@
+import { CircleCheck, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { resolveJoinerInput } from '../../lib/joiners';
@@ -64,7 +65,7 @@ export default function OrderItemModal({ item, onClose }) {
 
   return (
     <Modal onClose={onClose}>
-      <h3>📩 Pedir este item</h3>
+      <h3><ShoppingBag className="ic" aria-hidden="true" /> Pedir este item</h3>
       <p className="hint">{itemDisplayTitle(item)}</p>
 
       {step === 'lookup' && (
@@ -110,7 +111,7 @@ export default function OrderItemModal({ item, onClose }) {
 
       {step === 'done' && (
         <>
-          <div className="modal-success-msg">✅ Pedido enviado! A GOM irá entrar em contato via WhatsApp caso você tenha conseguido o item.</div>
+          <div className="modal-success-msg"><CircleCheck className="ic" aria-hidden="true" /> Pedido enviado! A GOM irá entrar em contato via WhatsApp caso você tenha conseguido o item.</div>
           <div className="modal-actions">
             <button className="btn btn-primary" onClick={onClose}>Fechar</button>
           </div>

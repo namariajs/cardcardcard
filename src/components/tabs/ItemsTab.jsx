@@ -1,3 +1,4 @@
+import { ArrowRight, Camera, Check, ClipboardList, LayoutGrid, ShoppingBag, Ticket, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -69,12 +70,12 @@ export default function ItemsTab({ unclaimedOnly = false, externalQuery, onExter
 
   const joinerOptions = useMemo(() => [
     { value: '', label: 'Todos os joiners' },
-    { value: UNCLAIMED_FILTER, label: '🟢 Apenas disponíveis' },
+    { value: UNCLAIMED_FILTER, label: 'Apenas disponíveis' },
     ...joiners.map((j) => ({ value: j, label: j })),
   ], [joiners]);
   const caixaOptions = useMemo(() => [
     { value: '', label: 'Todas as caixas' },
-    ...caixas.map((c) => ({ value: c, label: `📦 ${c}` })),
+    ...caixas.map((c) => ({ value: c, label: `${c}` })),
   ], [caixas]);
   const statusOptions = [
     { value: '', label: 'Todos os pagamentos' },
@@ -167,15 +168,15 @@ export default function ItemsTab({ unclaimedOnly = false, externalQuery, onExter
             onClick={() => setPhotoPendingFilter((v) => !v)}
             title="Filtrar itens que ainda precisam de foto"
           >
-            📷 {photoPendingCount} {photoPendingCount === 1 ? 'foto pendente' : 'fotos pendentes'}
+            <Camera className="ic" aria-hidden="true" /> {photoPendingCount} {photoPendingCount === 1 ? 'foto pendente' : 'fotos pendentes'}
           </button>
         )}
         <button className="btn btn-ghost" onClick={() => setViewMode(viewMode === 'cards' ? 'list' : 'cards')}>
-          {viewMode === 'cards' ? '📋 Ver em lista' : '🗂 Ver em cards'}
+          {viewMode === 'cards' ? <><ClipboardList className="ic" aria-hidden="true" /> Ver em lista</> : <><LayoutGrid className="ic" aria-hidden="true" /> Ver em cards</>}
         </button>
         {unlocked && !unclaimedOnly && (
           <>
-            <button className="btn btn-ghost" onClick={() => setCreatingSet(true)}>🗂️ Novo Set</button>
+            <button className="btn btn-ghost" onClick={() => setCreatingSet(true)}><LayoutGrid className="ic" aria-hidden="true" /> Novo Set</button>
             <button className="btn btn-primary" onClick={() => setEditingId(null)}>+ Adicionar item</button>
           </>
         )}
@@ -183,7 +184,7 @@ export default function ItemsTab({ unclaimedOnly = false, externalQuery, onExter
 
       {unlocked && unclaimedOnly && (
         <div className="gom-claims-box">
-          <h3>📩 Pedidos de itens disponíveis</h3>
+          <h3><ShoppingBag className="ic" aria-hidden="true" /> Pedidos de itens disponíveis</h3>
           <p>{pendingOrders.length === 0 ? 'Nenhum pedido pendente no momento.' : 'Aprove para atribuir o item ao joiner, ou negue para mantê-lo disponível para outra pessoa.'}</p>
           {pendingOrders.map((order) => {
             const orderItem = items.find((i) => i.id === order.itemId);
@@ -206,8 +207,8 @@ export default function ItemsTab({ unclaimedOnly = false, externalQuery, onExter
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button className="btn btn-sage" onClick={() => approveItemOrder(order.id)}>✔ Aprovar</button>
-                  <button className="btn btn-danger" onClick={() => denyItemOrder(order.id)}>✕ Negar</button>
+                  <button className="btn btn-sage" onClick={() => approveItemOrder(order.id)}><Check className="ic" aria-hidden="true" /> Aprovar</button>
+                  <button className="btn btn-danger" onClick={() => denyItemOrder(order.id)}><X className="ic" aria-hidden="true" /> Negar</button>
                 </div>
               </div>
             );
@@ -217,7 +218,7 @@ export default function ItemsTab({ unclaimedOnly = false, externalQuery, onExter
 
       {unclaimedOnly && (
         <div style={{ marginBottom: 24 }}>
-          <h3 className="menu-section-title" style={{ marginTop: 0 }}>🎫 CEGs Abertas</h3>
+          <h3 className="menu-section-title" style={{ marginTop: 0 }}><Ticket className="ic" aria-hidden="true" /> CEGs Abertas</h3>
           {!openFormsLoaded ? null : openForms.length === 0 ? (
             <EmptyState className="empty-compact" title="Nenhuma CEG aberta no momento">Volte mais tarde para verificar novos formulários de compra.</EmptyState>
           ) : (
@@ -226,12 +227,12 @@ export default function ItemsTab({ unclaimedOnly = false, externalQuery, onExter
                 <a key={f.id} href={`/f/${f.slug}`} target="_blank" rel="noopener noreferrer" className="reg-card" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
                   <div className="item-top">
                     <div className="reg-name">{f.title}</div>
-                    <span className="badge pago">🟢 Aberto</span>
+                    <span className="badge pago">Aberto</span>
                   </div>
                   {f.subtitle && <div className="reg-row">{f.subtitle}</div>}
                   {f.deadline && <div className="reg-row"><b>Prazo:</b> {formatDateOnly(f.deadline)}</div>}
                   <div className="card-actions">
-                    <span className="btn btn-primary" style={{ flex: 1, justifyContent: 'center' }}>Abrir formulário →</span>
+                    <span className="btn btn-primary" style={{ flex: 1, justifyContent: 'center' }}>Abrir formulário <ArrowRight className="ic" aria-hidden="true" /></span>
                   </div>
                 </a>
               ))}

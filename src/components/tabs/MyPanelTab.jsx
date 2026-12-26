@@ -1,3 +1,4 @@
+import { ClipboardList, Copy, Eye, LayoutGrid, Pencil, Search, Trash2, User, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { resolveJoinerInput, findRegistryBySocial } from '../../lib/joiners';
@@ -59,14 +60,14 @@ export default function MyPanelTab() {
   return (
     <>
       <div className="panel-intro">
-        <h3>👤 Painel do Joiner</h3>
+        <h3><User className="ic" aria-hidden="true" /> Painel do Joiner</h3>
         <p>Digite seu @ ou telefone para ver todos os seus itens, status e pagamentos.</p>
         <div className="panel-lookup-row">
           <input type="text" placeholder="@seuusuario ou telefone (ex: 11912345678)" value={inputDraft}
             onChange={(e) => setInputDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') doLookup(); }} />
-          <button className="btn btn-primary" onClick={doLookup}>🔎 Ver meus itens</button>
-          {handle && <button className="btn btn-ghost" onClick={clearLookup}>✕ Limpar</button>}
+          <button className="btn btn-primary" onClick={doLookup}><Search className="ic" aria-hidden="true" /> Ver meus itens</button>
+          {handle && <button className="btn btn-ghost" onClick={clearLookup}><X className="ic" aria-hidden="true" /> Limpar</button>}
         </div>
       </div>
 
@@ -86,7 +87,7 @@ export default function MyPanelTab() {
                 <div className="psum-value-row">
                   <span className="psum-value ok">{paidTotalRevealed ? fmt(stats.paidValue) : '••••••'}</span>
                   <button type="button" className="price-eye-btn" title={paidTotalRevealed ? 'Ocultar valor' : 'Mostrar valor'}
-                    onClick={() => setPaidTotalRevealed((v) => !v)}>👁</button>
+                    onClick={() => setPaidTotalRevealed((v) => !v)}><Eye className="ic" aria-hidden="true" /></button>
                 </div>
               </div>
               <PsumClickable active={statusFilter === 'atrasado'} onClick={() => setStatusFilter(statusFilter === 'atrasado' ? '' : 'atrasado')}
@@ -105,14 +106,14 @@ export default function MyPanelTab() {
 
           {statusFilter && (
             <div className="lock-note" style={{ marginBottom: 12 }}>
-              <span>🔍 Filtrando por: <b>{PANEL_STATUS_FILTER_LABELS[statusFilter] || statusFilter}</b></span>
-              <button className="btn btn-ghost" style={{ marginLeft: 'auto', padding: '6px 12px', fontSize: 11.5 }} onClick={() => setStatusFilter('')}>✕ Limpar filtro</button>
+              <span><Search className="ic" aria-hidden="true" /> Filtrando por: <b>{PANEL_STATUS_FILTER_LABELS[statusFilter] || statusFilter}</b></span>
+              <button className="btn btn-ghost" style={{ marginLeft: 'auto', padding: '6px 12px', fontSize: 11.5 }} onClick={() => setStatusFilter('')}><X className="ic" aria-hidden="true" /> Limpar filtro</button>
             </div>
           )}
 
           <div className="panel-toolbar">
             <button className="btn btn-ghost" onClick={() => setViewMode(viewMode === 'cards' ? 'list' : 'cards')}>
-              {viewMode === 'cards' ? '📋 Ver em lista' : '🗂 Ver em cards'}
+              {viewMode === 'cards' ? <><ClipboardList className="ic" aria-hidden="true" /> Ver em lista</> : <><LayoutGrid className="ic" aria-hidden="true" /> Ver em cards</>}
             </button>
             <input type="search" placeholder="Buscar dentro dos seus itens (nome, ID, CEG, loja)" style={{ minWidth: 220 }}
               value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
@@ -145,9 +146,9 @@ export default function MyPanelTab() {
                       <td>{statusLabel('statusCeg', it.statusCeg)} / {statusLabel('statusEnvio', it.statusEnvio)}</td>
                       {unlocked && (
                         <td>
-                          <button className="btn btn-ghost" style={{ padding: '5px 8px' }} onClick={() => setEditingId(it.id)}>✎</button>{' '}
-                          <button className="btn btn-ghost" style={{ padding: '5px 8px' }} onClick={() => setDuplicatingItem(it)}>⧉</button>{' '}
-                          <button className="btn btn-danger" style={{ padding: '5px 8px' }} onClick={() => setDeletingId(it.id)}>🗑</button>
+                          <button className="btn btn-ghost" style={{ padding: '5px 8px' }} onClick={() => setEditingId(it.id)} aria-label="Editar" title="Editar"><Pencil className="ic" aria-hidden="true" /></button>{' '}
+                          <button className="btn btn-ghost" style={{ padding: '5px 8px' }} aria-label="Duplicar" title="Duplicar" onClick={() => setDuplicatingItem(it)}><Copy className="ic" aria-hidden="true" /></button>{' '}
+                          <button className="btn btn-danger" style={{ padding: '5px 8px' }} onClick={() => setDeletingId(it.id)} aria-label="Remover" title="Remover"><Trash2 className="ic" aria-hidden="true" /></button>
                         </td>
                       )}
                     </tr>

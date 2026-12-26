@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react';
 import { useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { findRegistryBySocial } from '../../lib/joiners';
@@ -36,7 +37,7 @@ export default function JoinersTab({ onPickJoiner }) {
             {regMatch ? (
               <div className="joiner-sub">{regMatch.apelido}{regMatch.nomeCompleto ? ' — ' + regMatch.nomeCompleto : ''}</div>
             ) : registryLoaded ? (
-              <div className="joiner-sub" style={{ color: 'var(--pink-deep)' }}>⚠ não cadastrado</div>
+              <div className="joiner-sub" style={{ color: 'var(--pink-deep)' }}><TriangleAlert className="ic" aria-hidden="true" /> não cadastrado</div>
             ) : null}
             <div className="joiner-sub">{d.count} {d.count === 1 ? 'item' : 'itens'}</div>
             <div className="joiner-total">Total: {fmt(d.total)}</div>

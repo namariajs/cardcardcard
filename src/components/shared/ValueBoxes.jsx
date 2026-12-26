@@ -15,9 +15,13 @@ export default function ValueBoxes({ item, unclaimedView }) {
     return (
       <div className="values-unclaimed">
         <span className="price-hero">{fmt(boxes[0].eff.total)}</span>
-        {boxes.slice(1).map((b) => (
-          <span className="price-extra" key={b.label}>+ {fmt(b.eff.total)} de {b.label.toLowerCase()}</span>
-        ))}
+        {boxes.length > 1 && (
+          <span className="price-extras">
+            {boxes.slice(1).map((b) => (
+              <span key={b.label}>+ {fmt(b.eff.total)} {b.label === 'Taxa' ? 'taxa' : 'frete'}</span>
+            ))}
+          </span>
+        )}
       </div>
     );
   }

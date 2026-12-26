@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Camera, Check, Image as ImageIcon, Link as LinkIcon, Lock as LockIcon, Trash2, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -255,11 +256,11 @@ export default function FormWizardModal({ formId, onClose, onSaved }) {
             <div className="field full">
               <label>Imagem de capa (opcional)</label>
               <div className="photo-upload-row">
-                <div className="photo-preview" style={{ width: 100, aspectRatio: '16 / 9' }}>{form.coverImageUrl ? <img src={form.coverImageUrl} alt="" /> : <span>🖼️</span>}</div>
+                <div className="photo-preview" style={{ width: 100, aspectRatio: '16 / 9' }}>{form.coverImageUrl ? <img src={form.coverImageUrl} alt="" /> : <span><ImageIcon className="ic" aria-hidden="true" /></span>}</div>
                 <div className="photo-upload-actions">
                   <input type="file" id="coverImageInput" accept="image/*" style={{ display: 'none' }} onChange={handleCoverImageChange} />
-                  <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('coverImageInput').click()}>📷 Escolher imagem</button>
-                  {form.coverImageUrl && <button type="button" className="btn btn-danger" onClick={() => { set('coverImageUrl', null); set('coverImageFile', null); }}>🗑 Remover</button>}
+                  <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('coverImageInput').click()}><Camera className="ic" aria-hidden="true" /> Escolher imagem</button>
+                  {form.coverImageUrl && <button type="button" className="btn btn-danger" onClick={() => { set('coverImageUrl', null); set('coverImageFile', null); }}><Trash2 className="ic" aria-hidden="true" /> Remover</button>}
                 </div>
               </div>
             </div>
@@ -282,7 +283,7 @@ export default function FormWizardModal({ formId, onClose, onSaved }) {
           </div>
           <div className="modal-actions">
             <button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
-            <button className="btn btn-primary" onClick={handleNextFromInfo} disabled={saving}>{saving ? 'Salvando...' : 'Continuar →'}</button>
+            <button className="btn btn-primary" onClick={handleNextFromInfo} disabled={saving}>{saving ? 'Salvando...' : 'Continuar <ArrowRight className="ic" aria-hidden="true" />'}</button>
           </div>
         </>
       )}
@@ -290,26 +291,26 @@ export default function FormWizardModal({ formId, onClose, onSaved }) {
       {step === 'itens' && (
         <>
           <div className="field full" style={{ marginBottom: 10 }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setMembersModalOpen(true)}>🧑‍🤝‍🧑 Gerenciar membros</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setMembersModalOpen(true)}><Users className="ic" aria-hidden="true" /> Gerenciar membros</button>
           </div>
           {localItems.map((it, idx) => (
             <div className="form-grid" key={it._tempKey} style={{ border: '1px solid var(--border)', borderRadius: 14, padding: 14, marginBottom: 14 }}>
               <div className="field full" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 0 }}>
                 <b>Item {idx + 1}</b>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" className="btn btn-ghost" style={{ padding: '4px 8px' }} disabled={idx === 0} onClick={() => moveItem(it._tempKey, -1)}>↑</button>
-                  <button type="button" className="btn btn-ghost" style={{ padding: '4px 8px' }} disabled={idx === localItems.length - 1} onClick={() => moveItem(it._tempKey, 1)}>↓</button>
-                  <button type="button" className="btn btn-danger" style={{ padding: '4px 8px' }} onClick={() => removeItem(it._tempKey)}>🗑</button>
+                  <button type="button" className="btn btn-ghost" style={{ padding: '4px 8px' }} disabled={idx === 0} onClick={() => moveItem(it._tempKey, -1)} aria-label="Subir" title="Subir"><ArrowUp className="ic" aria-hidden="true" /></button>
+                  <button type="button" className="btn btn-ghost" style={{ padding: '4px 8px' }} disabled={idx === localItems.length - 1} onClick={() => moveItem(it._tempKey, 1)} aria-label="Descer" title="Descer"><ArrowDown className="ic" aria-hidden="true" /></button>
+                  <button type="button" className="btn btn-danger" style={{ padding: '4px 8px' }} onClick={() => removeItem(it._tempKey)} aria-label="Remover" title="Remover"><Trash2 className="ic" aria-hidden="true" /></button>
                 </div>
               </div>
               <div className="field full">
                 <label>Foto do item</label>
                 <div className="photo-upload-row">
-                  <div className="photo-preview">{it.photoUrl ? <img src={it.photoUrl} alt="" /> : <span>🖼️</span>}</div>
+                  <div className="photo-preview">{it.photoUrl ? <img src={it.photoUrl} alt="" /> : <span><ImageIcon className="ic" aria-hidden="true" /></span>}</div>
                   <div className="photo-upload-actions">
                     <input type="file" id={`photoInput-${it._tempKey}`} accept="image/*" style={{ display: 'none' }} onChange={(e) => handlePhotoChange(it._tempKey, e)} />
-                    <button type="button" className="btn btn-ghost" onClick={() => document.getElementById(`photoInput-${it._tempKey}`).click()}>📷 Escolher foto</button>
-                    {it.photoUrl && <button type="button" className="btn btn-danger" onClick={() => updateItem(it._tempKey, { photoUrl: null, photoFile: null })}>🗑 Remover foto</button>}
+                    <button type="button" className="btn btn-ghost" onClick={() => document.getElementById(`photoInput-${it._tempKey}`).click()}><Camera className="ic" aria-hidden="true" /> Escolher foto</button>
+                    {it.photoUrl && <button type="button" className="btn btn-danger" onClick={() => updateItem(it._tempKey, { photoUrl: null, photoFile: null })}><Trash2 className="ic" aria-hidden="true" /> Remover foto</button>}
                   </div>
                 </div>
               </div>
@@ -359,8 +360,8 @@ export default function FormWizardModal({ formId, onClose, onSaved }) {
           ))}
           <button type="button" className="btn btn-ghost" onClick={addItem}>+ Adicionar item</button>
           <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-            <button className="btn btn-ghost" onClick={() => setStep('info')}>← Voltar</button>
-            <button className="btn btn-primary" onClick={handleNextFromItens} disabled={saving}>{saving ? 'Salvando...' : 'Continuar →'}</button>
+            <button className="btn btn-ghost" onClick={() => setStep('info')}><ArrowLeft className="ic" aria-hidden="true" /> Voltar</button>
+            <button className="btn btn-primary" onClick={handleNextFromItens} disabled={saving}>{saving ? 'Salvando...' : 'Continuar <ArrowRight className="ic" aria-hidden="true" />'}</button>
           </div>
         </>
       )}
@@ -370,17 +371,17 @@ export default function FormWizardModal({ formId, onClose, onSaved }) {
           <p className="hint">Link público deste formulário:</p>
           <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
             <input readOnly value={publicUrl} style={{ flex: 1 }} onFocus={(e) => e.target.select()} />
-            <button type="button" className="btn btn-ghost" onClick={handleCopy}>{copied ? '✓ Copiado' : '🔗 Copiar'}</button>
+            <button type="button" className="btn btn-ghost" onClick={handleCopy}>{copied ? <><Check className="ic" aria-hidden="true" /> Copiado</> : <><LinkIcon className="ic" aria-hidden="true" /> Copiar</>}</button>
           </div>
           <div className="lock-note">
-            <span>Status atual: <b>{formRow.status === 'open' ? '🟢 Aberto' : '🔒 Encerrado'}</b></span>
+            <span>Status atual: <b>{formRow.status === 'open' ? 'Aberto' : <><LockIcon className="ic" aria-hidden="true" /> Encerrado</>}</b></span>
             <button className="btn btn-sage" style={{ marginLeft: 'auto' }} onClick={toggleStatus}>
               {formRow.status === 'open' ? 'Encerrar formulário' : 'Reabrir formulário'}
             </button>
           </div>
           <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-            <button className="btn btn-ghost" onClick={() => setStep('itens')}>← Voltar</button>
-            <button className="btn btn-primary" onClick={handleFinish}>✓ Concluir</button>
+            <button className="btn btn-ghost" onClick={() => setStep('itens')}><ArrowLeft className="ic" aria-hidden="true" /> Voltar</button>
+            <button className="btn btn-primary" onClick={handleFinish}><Check className="ic" aria-hidden="true" /> Concluir</button>
           </div>
         </>
       )}

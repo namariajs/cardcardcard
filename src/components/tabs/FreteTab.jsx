@@ -1,3 +1,4 @@
+import { Info, Image as ImageIcon, Mail, Package, Search, Truck, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { resolveJoinerInput } from '../../lib/joiners';
@@ -68,28 +69,28 @@ export default function FreteTab() {
       {unlocked && (
         <>
           <div className="gom-claims-box">
-            <h3>🚚 Solicitações de envio nacional</h3>
+            <h3><Truck className="ic" aria-hidden="true" /> Solicitações de envio nacional</h3>
             <p>{pending.length === 0 ? 'Nenhuma solicitação de envio pendente no momento.' : 'Veja os itens combinados de cada solicitação e defina o valor do frete.'}</p>
             {pending.map((r) => {
               const its = r.itemIds.map((id) => items.find((i) => i.id === id)).filter(Boolean);
               return (
                 <div className="claim-row" key={r.id}>
                   <div className="claim-info"><b>{r.joiner}</b> · {its.length} {its.length === 1 ? 'item' : 'itens'} · Solicitado em {formatClaimDate(r.submittedAt)}</div>
-                  <button className="btn btn-outline" onClick={() => setViewingShipmentId(r.id)}>🖼 Ver itens e definir frete</button>
+                  <button className="btn btn-outline" onClick={() => setViewingShipmentId(r.id)}><ImageIcon className="ic" aria-hidden="true" /> Ver itens e definir frete</button>
                 </div>
               );
             })}
           </div>
 
           <div className="gom-claims-box">
-            <h3>📮 Envios pagos — adicionar rastreio</h3>
+            <h3><Mail className="ic" aria-hidden="true" /> Envios pagos — adicionar rastreio</h3>
             <p>{paidNoTracking.length === 0 ? 'Nenhum envio pago aguardando código de rastreio no momento.' : 'Adicione o código de rastreio para que o joiner possa acompanhar a entrega.'}</p>
             {paidNoTracking.map((r) => {
               const its = r.itemIds.map((id) => items.find((i) => i.id === id)).filter(Boolean);
               return (
                 <div className="claim-row" key={r.id}>
                   <div className="claim-info"><b>{r.joiner}</b> · {its.length} {its.length === 1 ? 'item' : 'itens'} · Sem rastreio ainda</div>
-                  <button className="btn btn-outline" onClick={() => setViewingShipmentId(r.id)}>📮 Adicionar rastreio</button>
+                  <button className="btn btn-outline" onClick={() => setViewingShipmentId(r.id)}><Mail className="ic" aria-hidden="true" /> Adicionar rastreio</button>
                 </div>
               );
             })}
@@ -98,7 +99,7 @@ export default function FreteTab() {
       )}
 
       <div className="menu-card" style={{ marginBottom: 16 }}>
-        <h4>ℹ️ Informações sobre o envio nacional</h4>
+        <h4><Info className="ic" aria-hidden="true" /> Informações sobre o envio nacional</h4>
         <ul>
           <li>O valor do seu frete será calculado em até 2 semanas após eu liberar a solicitação.</li>
           <li>Envios são calculados por superfrete e enviados por correios (Mini Envios, Sedex ou PAC). Não consigo realizar envios por transportadora.</li>
@@ -109,13 +110,13 @@ export default function FreteTab() {
       </div>
 
       <div className="panel-intro">
-        <h3>🚚 Solicitar envio nacional</h3>
+        <h3><Truck className="ic" aria-hidden="true" /> Solicitar envio nacional</h3>
         <p>Digite seu @ ou telefone para ver os itens já liberados para envio e escolher quais deseja mandar juntos.</p>
         <div className="panel-lookup-row">
           <input type="text" placeholder="@seuusuario ou telefone (ex: 11912345678)" value={inputDraft}
             onChange={(e) => setInputDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') doLookup(); }} />
-          <button className="btn btn-primary" onClick={doLookup}>🔎 Ver meus itens</button>
-          {handle && <button className="btn btn-ghost" onClick={() => { setHandle(''); setInputDraft(''); setSelected(new Set()); }}>✕ Limpar</button>}
+          <button className="btn btn-primary" onClick={doLookup}><Search className="ic" aria-hidden="true" /> Ver meus itens</button>
+          {handle && <button className="btn btn-ghost" onClick={() => { setHandle(''); setInputDraft(''); setSelected(new Set()); }}><X className="ic" aria-hidden="true" /> Limpar</button>}
         </div>
       </div>
 
@@ -135,7 +136,7 @@ export default function FreteTab() {
           </div>
           {standalone.length > 0 && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
-              <button className="btn btn-primary" onClick={requestShippingClicked}>📦 Solicitar envio dos selecionados</button>
+              <button className="btn btn-primary" onClick={requestShippingClicked}><Package className="ic" aria-hidden="true" /> Solicitar envio dos selecionados</button>
             </div>
           )}
         </>

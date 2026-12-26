@@ -1,3 +1,4 @@
+import { AlarmClock, Check, ClipboardList, FileText, Link as LinkIcon, Lock as LockIcon, Pencil, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -66,7 +67,7 @@ export default function FormulariosTab() {
   return (
     <>
       <div className="registry-toolbar">
-        <h3 style={{ margin: 0 }}>📝 Formulários</h3>
+        <h3 style={{ margin: 0 }}><FileText className="ic" aria-hidden="true" /> Formulários</h3>
         <span className="spacer" />
         <button className="btn btn-primary" onClick={() => setWizardFormId(null)}>+ Novo formulário</button>
       </div>
@@ -84,19 +85,19 @@ export default function FormulariosTab() {
                 <div className="item-top">
                   <div className="reg-name">{f.title}</div>
                   <span className={`badge ${isClosed ? 'neutral' : pastDeadline ? 'atrasado' : 'pago'}`}>
-                    {isClosed ? '🔒 Encerrado' : pastDeadline ? '⏰ Prazo encerrado' : '🟢 Aberto'}
+                    {isClosed ? <><LockIcon className="ic" aria-hidden="true" /> Encerrado</> : pastDeadline ? <><AlarmClock className="ic" aria-hidden="true" /> Prazo encerrado</> : 'Aberto'}
                   </span>
                 </div>
                 <div className="reg-row"><b>Prazo:</b> {f.deadline ? formatDateOnly(f.deadline) : '—'}</div>
                 <div className="reg-row"><b>Respostas:</b> {count}</div>
                 <div className="reg-row mono" style={{ fontSize: 11.5, wordBreak: 'break-all' }}>{publicUrl(f.slug)}</div>
                 <div className="card-actions">
-                  <button className="btn btn-ghost" onClick={() => handleCopy(f)}>{copiedId === f.id ? '✓ Copiado' : '🔗 Copiar link'}</button>
+                  <button className="btn btn-ghost" onClick={() => handleCopy(f)}>{copiedId === f.id ? <><Check className="ic" aria-hidden="true" /> Copiado</> : <><LinkIcon className="ic" aria-hidden="true" /> Copiar link</>}</button>
                   <button className="btn btn-ghost" onClick={() => setViewingId(f.id)}>
-                    📋 Respostas{pendingCounts[f.id] > 0 && <span className="tab-badge">{pendingCounts[f.id]}</span>}
+                    <ClipboardList className="ic" aria-hidden="true" /> Respostas{pendingCounts[f.id] > 0 && <span className="tab-badge">{pendingCounts[f.id]}</span>}
                   </button>
-                  <button className="btn btn-ghost" onClick={() => setWizardFormId(f.id)}>✎ Editar</button>
-                  <button className="btn btn-danger" onClick={() => setDeletingId(f.id)}>🗑 Remover</button>
+                  <button className="btn btn-ghost" onClick={() => setWizardFormId(f.id)}><Pencil className="ic" aria-hidden="true" /> Editar</button>
+                  <button className="btn btn-danger" onClick={() => setDeletingId(f.id)}><Trash2 className="ic" aria-hidden="true" /> Remover</button>
                 </div>
               </div>
             );

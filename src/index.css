@@ -38,8 +38,7 @@
     position:sticky; top:0; z-index:30;
     display:flex; align-items:center; gap:12px;
     padding:14px 24px;
-    background:rgba(255,255,255,0.92);
-    backdrop-filter:blur(10px);
+    background:#fff;
     border-bottom:1px solid var(--border);
   }
   .topbar .spacer{ flex:1; }
@@ -730,3 +729,21 @@ table{ border:1.5px solid var(--border); border-collapse:separate; border-spacin
   .stat:last-child:nth-child(odd){ grid-column:1 / -1; }
 }
 @media (max-width:560px){ .item-card .item-photo-ring{ border-width:3px; padding:0; } }
+
+/* username and price badges: inline pills overflowed their line and touched the text around them */
+.item-joiner, .val-box .badge{ display:inline-block; line-height:1.35; }
+.item-card .item-joiner-line{ margin:7px 0 6px; }
+.item-card .item-joiner{ max-width:100%; overflow-wrap:anywhere; }
+.item-card .item-joiner-line + .meta-row{ margin-top:0; }
+.val-box .amt, .val-box .late-fee-note{ margin-bottom:0; }
+.val-box .late-fee-note{ margin-top:2px; }
+.val-box-badge{ margin-top:7px; }
+
+/* line icons that replaced the emojis */
+h3 > .ic, h4 > .ic{ width:.82em; height:.82em; vertical-align:-.09em; margin-right:.12em; stroke-width:1.75; color:var(--pink); }
+.item-photo-wrap .ic, .photo-preview .ic, .public-item-photo-placeholder .ic, .table-thumb-placeholder .ic{ color:var(--pink-dark); stroke-width:1.5; }
+.styled-select-arrow .ic{ display:block; width:15px; height:15px; }
+@media (max-width:560px){
+  .item-card .item-buy-row .price-hero{ font-size:16px; }
+  .item-card .btn-buy{ gap:4px; }
+}

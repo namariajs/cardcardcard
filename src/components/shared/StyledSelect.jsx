@@ -1,3 +1,4 @@
+import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 function normalizeOptions(options) {
@@ -33,7 +34,7 @@ export default function StyledSelect({ value, onChange, options, placeholder }) 
         onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
       >
         <span>{current ? current.label : placeholder}</span>
-        <span className="styled-select-arrow">▾</span>
+        <span className="styled-select-arrow"><ChevronDown className="ic" aria-hidden="true" /></span>
       </button>
       {open && (
         <div className="autocomplete-dropdown">
@@ -43,7 +44,7 @@ export default function StyledSelect({ value, onChange, options, placeholder }) 
               className={`autocomplete-option${opt.value === value ? ' selected' : ''}`}
               onMouseDown={(e) => { e.preventDefault(); pick(opt); }}
             >
-              {opt.value === value && '✓ '}{opt.label}
+              {opt.value === value && <><Check className="ic" aria-hidden="true" /> </>}{opt.label}
             </div>
           ))}
         </div>

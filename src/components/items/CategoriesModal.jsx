@@ -1,3 +1,4 @@
+import { Check, Pencil, Tag, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { genCategoryId } from '../../lib/format';
@@ -35,7 +36,7 @@ export default function CategoriesModal({ onClose }) {
 
   return (
     <Modal onClose={onClose} maxWidth={480}>
-      <h3>🏷️ Categorias de item</h3>
+      <h3><Tag className="ic" aria-hidden="true" /> Categorias de item</h3>
       <p className="hint">Gerencie as categorias disponíveis no cadastro de itens. Remover uma categoria não afeta itens que já a usam.</p>
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
@@ -61,13 +62,13 @@ export default function CategoriesModal({ onClose }) {
               <div style={{ display: 'flex', gap: 6 }}>
                 {editingId === cat.id ? (
                   <>
-                    <button type="button" className="btn btn-sage" style={{ padding: '6px 10px' }} onClick={saveEdit}>✓</button>
-                    <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px' }} onClick={() => setEditingId(null)}>✕</button>
+                    <button type="button" className="btn btn-sage" style={{ padding: '6px 10px' }} onClick={saveEdit} aria-label="Salvar" title="Salvar"><Check className="ic" aria-hidden="true" /></button>
+                    <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px' }} onClick={() => setEditingId(null)} aria-label="Cancelar" title="Cancelar"><X className="ic" aria-hidden="true" /></button>
                   </>
                 ) : (
                   <>
-                    <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px' }} onClick={() => startEdit(cat)}>✎</button>
-                    <button type="button" className="btn btn-danger" style={{ padding: '6px 10px' }} onClick={() => setDeletingId(cat.id)}>🗑</button>
+                    <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px' }} onClick={() => startEdit(cat)} aria-label="Editar" title="Editar"><Pencil className="ic" aria-hidden="true" /></button>
+                    <button type="button" className="btn btn-danger" style={{ padding: '6px 10px' }} onClick={() => setDeletingId(cat.id)} aria-label="Remover" title="Remover"><Trash2 className="ic" aria-hidden="true" /></button>
                   </>
                 )}
               </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShoppingBag } from 'lucide-react';
+import { Clock, Copy, Package, Pencil, ShoppingBag, Trash2, TriangleAlert } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { findRegistryBySocial } from '../../lib/joiners';
 import { itemDisplayTitle, statusLabel, categoryLabel } from '../../lib/format';
@@ -28,15 +28,15 @@ export default function ItemCard({ item, showJoinerBadge, unclaimedView, onEdit,
         {showJoinerBadge && (
           item.unclaimed
             ? <div className="item-status-available">Disponível</div>
-            : <div className="item-joiner-line"><span className="item-joiner">{item.joiner}{knownUnregistered ? ' ⚠' : ''}</span></div>
+            : <div className="item-joiner-line"><span className="item-joiner">{item.joiner}{knownUnregistered && <> <TriangleAlert className="ic" aria-hidden="true" /></>}</span></div>
         )}
         {showJoinerBadge && !item.unclaimed && regMatch && (
-          <div className="meta-row" style={{ marginTop: -4 }}>
+          <div className="meta-row">
             <b>{regMatch.apelido}</b>{unlocked && regMatch.nomeCompleto ? ' — ' + regMatch.nomeCompleto : ''}
           </div>
         )}
         {showJoinerBadge && !item.unclaimed && knownUnregistered && (
-          <div className="meta-row" style={{ marginTop: -4, color: 'var(--pink-deep)' }}>Joiner não cadastrado</div>
+          <div className="meta-row" style={{ color: 'var(--pink-deep)' }}>Joiner não cadastrado</div>
         )}
         <div className="meta-row"><b>Loja/POB:</b> {item.loja || '—'}</div>
         <div className="badges">
@@ -44,7 +44,7 @@ export default function ItemCard({ item, showJoinerBadge, unclaimedView, onEdit,
           {item.grupo && item.grupo !== '-' && <span className="badge neutral">{item.grupo}</span>}
           <span className="badge neutral">Status: {statusLabel('statusCeg', item.statusCeg)}</span>
           <span className="badge neutral">Envio: {statusLabel('statusEnvio', item.statusEnvio)}</span>
-          {item.caixa && item.caixa !== '-' && <span className="badge neutral">📦 {item.caixa}</span>}
+          {item.caixa && item.caixa !== '-' && <span className="badge neutral"><Package className="ic" aria-hidden="true" /> {item.caixa}</span>}
         </div>
         {showJoinerBadge && item.unclaimed && !hasPendingOrder ? (
           <div className="item-buy-row">
@@ -57,13 +57,13 @@ export default function ItemCard({ item, showJoinerBadge, unclaimedView, onEdit,
           <ValueBoxes item={item} unclaimedView={unclaimedView} />
         )}
         {showJoinerBadge && item.unclaimed && hasPendingOrder && (
-          <div className={`meta-row${unclaimedView ? ' order-pending-note' : ''}`} style={unclaimedView ? undefined : { color: '#2F5C40' }}>🕓 Pedido enviado — aguardando aprovação</div>
+          <div className={`meta-row${unclaimedView ? ' order-pending-note' : ''}`} style={unclaimedView ? undefined : { color: '#2F5C40' }}><Clock className="ic" aria-hidden="true" /> Pedido enviado — aguardando aprovação</div>
         )}
         {unlocked && (
           <div className="card-actions">
-            <button className="btn btn-ghost" onClick={() => onEdit(item.id)}>✎ Editar</button>
-            <button className="btn btn-ghost" onClick={() => onDuplicate(item)}>⧉ Duplicar</button>
-            <button className="btn btn-danger" onClick={() => onDelete(item.id)}>🗑 Remover</button>
+            <button className="btn btn-ghost" onClick={() => onEdit(item.id)}><Pencil className="ic" aria-hidden="true" /> Editar</button>
+            <button className="btn btn-ghost" onClick={() => onDuplicate(item)}><Copy className="ic" aria-hidden="true" /> Duplicar</button>
+            <button className="btn btn-danger" onClick={() => onDelete(item.id)}><Trash2 className="ic" aria-hidden="true" /> Remover</button>
           </div>
         )}
       </div>

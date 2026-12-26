@@ -23,6 +23,7 @@ consistent with itself everywhere (see **Cleanup needed** at the end).
 > Libre Caslon Condensed for titles and big numbers, Figtree for text, Outfit for item
 > prices. Fonts are bundled in `src/assets/fonts`. See `:root` and the "C1 pink" block at
 > the end of `src/index.css` for current values.
+> No emojis in the interface: use Lucide icons (`<Icon className="ic" aria-hidden="true" />`).
 
 ## Colors
 

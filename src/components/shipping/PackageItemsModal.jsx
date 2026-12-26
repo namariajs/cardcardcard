@@ -1,3 +1,4 @@
+import { Link as LinkIcon, Mail, Package } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { itemDisplayTitle, formatDateOnly } from '../../lib/format';
 import PhotoThumb from '../shared/PhotoThumb';
@@ -11,8 +12,8 @@ export default function PackageItemsModal({ requestId, onClose }) {
 
   return (
     <Modal onClose={onClose} maxWidth={640}>
-      <h3>📦 Pacote enviado</h3>
-      <p className="hint">📮 Rastreio: <span className="mono">{req.rastreio}</span>{req.rastreioAt ? ' · Adicionado em ' + formatDateOnly(req.rastreioAt) : ''}</p>
+      <h3><Package className="ic" aria-hidden="true" /> Pacote enviado</h3>
+      <p className="hint"><Mail className="ic" aria-hidden="true" /> Rastreio: <span className="mono">{req.rastreio}</span>{req.rastreioAt ? ' · Adicionado em ' + formatDateOnly(req.rastreioAt) : ''}</p>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(2,1fr)' }}>
         {its.map((it) => (
           <div className="item-card" key={it.id}>
@@ -27,7 +28,7 @@ export default function PackageItemsModal({ requestId, onClose }) {
       </div>
       <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
         <button className="btn btn-outline" type="button" onClick={() => window.open('https://rastreamento.correios.com.br/app/index.php?objetos=' + encodeURIComponent(req.rastreio), '_blank')}>
-          🔗 Ver nos Correios
+          <LinkIcon className="ic" aria-hidden="true" /> Ver nos Correios
         </button>
         <button className="btn btn-ghost" onClick={onClose}>Fechar</button>
       </div>

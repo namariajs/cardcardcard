@@ -1,3 +1,4 @@
+import { Package, Pencil } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { statusLabel, categoryLabel, itemDisplayTitle } from '../../lib/format';
 import PhotoThumb from '../shared/PhotoThumb';
@@ -21,14 +22,14 @@ export default function InterItemDetailModal({ item, onClose, onEdit }) {
             {item.grupo && item.grupo !== '-' && <span className="badge neutral">{item.grupo}</span>}
             <span className="badge neutral">Status: {statusLabel('statusCeg', item.statusCeg)}</span>
             <span className="badge neutral">Envio: {statusLabel('statusEnvio', item.statusEnvio)}</span>
-            {item.caixa && item.caixa !== '-' && <span className="badge neutral">📦 {item.caixa}</span>}
+            {item.caixa && item.caixa !== '-' && <span className="badge neutral"><Package className="ic" aria-hidden="true" /> {item.caixa}</span>}
           </div>
         </div>
       </div>
       <ValueBoxes item={item} />
       <div className="modal-actions">
         <button className="btn btn-ghost" onClick={onClose}>Fechar</button>
-        <button className="btn btn-primary" onClick={() => onEdit(item.id)}>✎ Editar item</button>
+        <button className="btn btn-primary" onClick={() => onEdit(item.id)}><Pencil className="ic" aria-hidden="true" /> Editar item</button>
       </div>
     </Modal>
   );

@@ -1,3 +1,4 @@
+import { ClipboardList, Download, Pencil, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import RegistryModal from '../registry/RegistryModal';
@@ -30,8 +31,8 @@ export default function RegistryTab() {
       <div className="registry-toolbar">
         <input type="search" placeholder="Buscar por apelido, nome, @ ou telefone..." value={search} onChange={(e) => setSearch(e.target.value)} />
         <span className="spacer" />
-        <button className="btn btn-ghost" onClick={() => setImportFromItemsOpen(true)}>📥 Importar joiners dos itens</button>
-        <button className="btn btn-ghost" onClick={() => setBulkImportOpen(true)}>📋 Importar em lote</button>
+        <button className="btn btn-ghost" onClick={() => setImportFromItemsOpen(true)}><Download className="ic" aria-hidden="true" /> Importar joiners dos itens</button>
+        <button className="btn btn-ghost" onClick={() => setBulkImportOpen(true)}><ClipboardList className="ic" aria-hidden="true" /> Importar em lote</button>
         <button className="btn btn-primary" onClick={() => setEditingId(null)}>+ Cadastrar joiner</button>
       </div>
 
@@ -46,8 +47,8 @@ export default function RegistryTab() {
               <div className="reg-row"><b>Nome completo:</b> {r.nomeCompleto || '—'}</div>
               <div className="reg-row"><b>Telefone:</b> {r.phone || '—'}</div>
               <div className="reg-actions">
-                <button className="btn btn-ghost" onClick={() => setEditingId(r.id)}>✎ Editar</button>
-                <button className="btn btn-danger" onClick={() => setDeletingId(r.id)}>🗑 Remover</button>
+                <button className="btn btn-ghost" onClick={() => setEditingId(r.id)}><Pencil className="ic" aria-hidden="true" /> Editar</button>
+                <button className="btn btn-danger" onClick={() => setDeletingId(r.id)}><Trash2 className="ic" aria-hidden="true" /> Remover</button>
               </div>
             </div>
           ))}

@@ -1,3 +1,4 @@
+import { Camera, Image as ImageIcon } from 'lucide-react';
 import { useItemPhoto } from '../../hooks/useItemPhoto';
 
 export default function PhotoThumb({ item, size = 130, fill = false }) {
@@ -8,11 +9,11 @@ export default function PhotoThumb({ item, size = 130, fill = false }) {
         <img src={url} alt="" />
       ) : item.photoPending ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-          <span style={{ fontSize: fill ? 40 : Math.round(size * 0.34) }}>📷</span>
+          <span style={{ fontSize: fill ? 40 : Math.round(size * 0.34) }}><Camera className="ic" aria-hidden="true" /></span>
           <span style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--pink-deep)', textAlign: 'center', lineHeight: 1.2, padding: '0 4px' }}>Foto pendente</span>
         </div>
       ) : (
-        <span>🖼️</span>
+        <span><ImageIcon className="ic" aria-hidden="true" /></span>
       )}
     </div>
   );

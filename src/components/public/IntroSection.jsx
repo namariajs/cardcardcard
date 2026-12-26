@@ -1,3 +1,4 @@
+import { AlarmClock, ArrowRight, Check } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { formatPhoneBR, formatDateOnly, onlyDigits } from '../../lib/format';
 
@@ -52,7 +53,7 @@ export default function IntroSection({ form, cadastroList, identity, setIdentity
       )}
       <h3>{form.title}</h3>
       {form.subtitle && <p className="hint">{form.subtitle}</p>}
-      {form.deadline && <p className="hint">⏰ Prazo final: <b>{formatDateOnly(form.deadline)}</b></p>}
+      {form.deadline && <p className="hint"><AlarmClock className="ic" aria-hidden="true" /> Prazo final: <b>{formatDateOnly(form.deadline)}</b></p>}
       {form.rules_text && <div className="public-rules">{form.rules_text}</div>}
 
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginTop: 14 }}>
@@ -78,7 +79,7 @@ export default function IntroSection({ form, cadastroList, identity, setIdentity
             {search.trim() && results.length === 0 && !identity.cadastroId && (
               <div className="hint" style={{ marginTop: 6, marginBottom: 0 }}>Nenhum cadastro encontrado com esse @ ou telefone. Clique em "Não tenho cadastro" abaixo para se cadastrar.</div>
             )}
-            {identity.cadastroId && <div className="meta-row" style={{ marginTop: 6, color: '#2F5C40' }}>✓ Selecionado: <b>{identity.matchedCadastro?.apelido}</b></div>}
+            {identity.cadastroId && <div className="meta-row" style={{ marginTop: 6, color: '#2F5C40' }}><Check className="ic" aria-hidden="true" /> Selecionado: <b>{identity.matchedCadastro?.apelido}</b></div>}
           </div>
           <button type="button" className="btn btn-ghost" onClick={switchToNew}>Não tenho cadastro</button>
         </>
@@ -95,7 +96,7 @@ export default function IntroSection({ form, cadastroList, identity, setIdentity
 
       {error && <p className="hint" style={{ color: 'var(--pink-deep)' }}>{error}</p>}
       <div className="modal-actions">
-        <button className="btn btn-primary" onClick={handleNext}>Continuar →</button>
+        <button className="btn btn-primary" onClick={handleNext}>Continuar <ArrowRight className="ic" aria-hidden="true" /></button>
       </div>
     </div>
   );

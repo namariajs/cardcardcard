@@ -1,3 +1,4 @@
+import { LayoutGrid, Save, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { resolveJoinerInput } from '../../lib/joiners';
@@ -100,7 +101,7 @@ export default function SetModal({ onClose }) {
 
   return (
     <Modal onClose={onClose} maxWidth={680}>
-      <h3>🗂️ Novo Set</h3>
+      <h3><LayoutGrid className="ic" aria-hidden="true" /> Novo Set</h3>
       <p className="hint">Cria um item por membro, todos compartilhando nome, CEG, grupo, categoria, loja, tipo e preço.</p>
       <div className="form-grid">
         <div className="field full">
@@ -148,7 +149,7 @@ export default function SetModal({ onClose }) {
             <option value="">Nenhum</option>
             {memberRosters.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
-          {rosterId && <button type="button" className="btn btn-ghost" onClick={handleDeleteRoster}>🗑</button>}
+          {rosterId && <button type="button" className="btn btn-ghost" onClick={handleDeleteRoster} aria-label="Remover" title="Remover"><Trash2 className="ic" aria-hidden="true" /></button>}
         </div>
       </div>
 
@@ -161,7 +162,7 @@ export default function SetModal({ onClose }) {
               <AutocompleteInput placeholder="@usuario (opcional)"
                 value={m.joiner} onChange={(v) => updateMember(m.rowId, 'joiner', v)} options={joinerOptions} />
             </div>
-            <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px', fontSize: 11 }} onClick={() => removeMember(m.rowId)}>🗑</button>
+            <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px', fontSize: 11 }} onClick={() => removeMember(m.rowId)} aria-label="Remover" title="Remover"><Trash2 className="ic" aria-hidden="true" /></button>
           </div>
         ))}
       </div>
@@ -171,7 +172,7 @@ export default function SetModal({ onClose }) {
         <div style={{ marginTop: 16 }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
             <input type="checkbox" checked={saveAsRoster} onChange={(e) => setSaveAsRoster(e.target.checked)} />
-            <span style={{ textTransform: 'none', fontSize: 13.5, fontWeight: 500, color: 'var(--ink)' }}>💾 Salvar esta lista de membros como roster</span>
+            <span style={{ textTransform: 'none', fontSize: 13.5, fontWeight: 500, color: 'var(--ink)' }}><Save className="ic" aria-hidden="true" /> Salvar esta lista de membros como roster</span>
           </label>
           {saveAsRoster && (
             <div className="field" style={{ marginTop: 10 }}>

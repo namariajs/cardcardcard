@@ -1,3 +1,4 @@
+import { Check, Pencil, Trash2, Users, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { genMemberId } from '../../lib/format';
@@ -76,7 +77,7 @@ export default function MembersModal({ onClose }) {
 
   return (
     <Modal onClose={onClose} maxWidth={520}>
-      <h3>🧑‍🤝‍🧑 Membros</h3>
+      <h3><Users className="ic" aria-hidden="true" /> Membros</h3>
       <p className="hint">Lista compartilhada de membros usada como opção nos itens dos formulários. Agrupe por grupo (ex: "SKZOO", "Stray Kids") para organizar a lista no seletor de opções. Remover um membro não afeta opções já escolhidas em respostas existentes.</p>
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' }}>
@@ -113,13 +114,13 @@ export default function MembersModal({ onClose }) {
                   <div style={{ display: 'flex', gap: 6 }}>
                     {editingId === member.id ? (
                       <>
-                        <button type="button" className="btn btn-sage" style={{ padding: '6px 10px' }} onClick={saveEdit}>✓</button>
-                        <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px' }} onClick={() => setEditingId(null)}>✕</button>
+                        <button type="button" className="btn btn-sage" style={{ padding: '6px 10px' }} onClick={saveEdit} aria-label="Salvar" title="Salvar"><Check className="ic" aria-hidden="true" /></button>
+                        <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px' }} onClick={() => setEditingId(null)} aria-label="Cancelar" title="Cancelar"><X className="ic" aria-hidden="true" /></button>
                       </>
                     ) : (
                       <>
-                        <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px' }} onClick={() => startEdit(member)}>✎</button>
-                        <button type="button" className="btn btn-danger" style={{ padding: '6px 10px' }} onClick={() => setDeletingId(member.id)}>🗑</button>
+                        <button type="button" className="btn btn-ghost" style={{ padding: '6px 10px' }} onClick={() => startEdit(member)} aria-label="Editar" title="Editar"><Pencil className="ic" aria-hidden="true" /></button>
+                        <button type="button" className="btn btn-danger" style={{ padding: '6px 10px' }} onClick={() => setDeletingId(member.id)} aria-label="Remover" title="Remover"><Trash2 className="ic" aria-hidden="true" /></button>
                       </>
                     )}
                   </div>

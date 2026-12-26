@@ -1,3 +1,4 @@
+import { ClipboardList } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { genRegId, normHandle } from '../../lib/format';
@@ -45,7 +46,7 @@ export default function BulkImportRegistryModal({ onClose }) {
 
   return (
     <Modal onClose={onClose}>
-      <h3>📋 Importar em lote</h3>
+      <h3><ClipboardList className="ic" aria-hidden="true" /> Importar em lote</h3>
       <p className="hint">Um joiner por linha, no formato <span className="mono">Apelido, @social</span>. Telefone e nome completo ficam em branco — edite depois se precisar.</p>
       <div className="form-grid">
         <div className="field full">

@@ -215,14 +215,20 @@ $('#stage').onclick = e => {
   const k = e.target.closest('[data-s]')?.dataset.s;
   if(!k){ sel = held = null; stage(); if(tab === 'cards') panel(); return; }
   if(held){ const c = held; held = null; sel = null; mut('', () => setSlot(k, {c})); }
-  else if(sel === k) sel = null;
+  else if(sel === k){ sel = null; if(slotAt(k)) mut('', () => setSlot(k, null)); }   // second tap on a card takes it out
   else if(sel && slotAt(sel)){ const from = sel; sel = null; mut('', () => { const a = slotAt(from), b = slotAt(k); setSlot(k, a); setSlot(from, b); }); }
   else sel = k;
   if(sel && tab !== 'cards') tab = 'cards'; if(sel) $('#panel').classList.remove('min');
   stage(); panel();
 };
-function place(c){
-  if(!sel){ held = held === c ? null : c; if(held) toast('Agora toque na vaga'); return panel(); }
+function takeOut(c){ mut('', () => B.pages.forEach(p => p.secs.forEach(s => s.slots.forEach((x, i) => { if(x && x.c === c) s.slots[i] = null; })))); sel = held = null; stage(); panel(); }
+function place(c){   // tap a card to put it in, tap it again to take it out
+  if(used().has(c)) return takeOut(c);
+  if(!sel){
+    const free = allKeys().find(k => !slotAt(k));
+    if(free){ mut('', () => setSlot(free, {c})); return panel(); }
+    held = held === c ? null : c; if(held) toast('Não tem vaga livre. Toque no card que você quer trocar.'); return panel();
+  }
   const k = sel; mut('', () => setSlot(k, {c}));
   const keys = allKeys(), at = keys.indexOf(k); sel = [...keys.slice(at + 1), ...keys.slice(0, at)].find(x => !slotAt(x)) || null; stage(); panel();
 }
@@ -249,7 +255,7 @@ const P = {
     const s = sel && slotAt(sel), w = wishes(), m = s ? slotView(B)(s).mark : '', n = filtered().length;
     const acts = s ? `<button data-a="rm">Tirar</button><button data-a="txt">Editar texto</button>${B.leg ? Object.entries(MARKS).map(([k, t]) => `<button data-m="${k}" class="${m === k ? 'on' : ''}">${t}</button>`).join('') : ''}`
       : `<button data-a="fill" class="pri">Preencher vagas</button><button data-a="album">Montar por álbum</button><label class="pick">+ Foto<input type="file" accept="image/*" id="xf" aria-label="Adicionar uma foto só nesta wishlist"></label><button data-a="clear">Esvaziar</button>`;
-    return `<div class="acts">${acts}</div>${s ? '<p class="mut">Toque em outra vaga para trocar de lugar, ou em um card para substituir.</p>' : sel ? '<p class="mut">Escolha o card desta vaga.</p>' : ''}
+    return `<div class="acts">${acts}</div>${s ? '<p class="mut">Toque de novo no card para tirar, em outra vaga para trocar de lugar, ou em um card abaixo para substituir.</p>' : sel ? '<p class="mut">Escolha o card desta vaga.</p>' : '<p class="mut">Toque em um card para colocar. Toque de novo para tirar.</p>'}
       <input type="search" id="fq" placeholder="Buscar na wishlist" aria-label="Buscar na wishlist" value="${esc(FL.q)}">
       <div class="row"><select id="fg" class="g" aria-label="Grupo">${opts(uniq(w.map(i => i.group)), FL.group, 'Grupos')}</select><select id="fi" class="g" aria-label="Idol">${opts(uniq(w.filter(i => !FL.group || i.group === FL.group).map(i => i.idol)), FL.idol, 'Idols')}</select><button id="fp" class="${FL.prio ? 'on' : ''}" aria-pressed="${FL.prio}">Prio</button></div>
       <div class="tray">${trayHtml()}</div>${!w.length ? '<p class="mut">Sua wishlist no Binder está vazia. Adicione cards lá ou use “+ Foto”.</p>' : !n ? '<p class="mut">Nenhum card com esse filtro.</p>' : n > FL.n ? '<button id="more">Mostrar mais</button>' : ''}`;

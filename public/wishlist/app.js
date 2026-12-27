@@ -7,10 +7,10 @@ const $ = s => document.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const IC = {back:'<path d="m15 18-6-6 6-6"/>', undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', zoom:'<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5M11 8v6M8 11h6"/>',
   down:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>', copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>', del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
-  out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', up:'<path d="M12 19V5m-6 6 6-6 6 6"/>', heart:'<path d="M12 20C-2 11 5 2 12 8c7-6 14 3 0 12Z"/>'};
+  out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>', up:'<path d="M12 19V5m-6 6 6-6 6 6"/>', none:'<circle cx="12" cy="12" r="9"/><path d="m6 18 12-12"/>', heart:'<path d="M12 20C-2 11 5 2 12 8c7-6 14 3 0 12Z"/>'};
 const ico = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 let ME = null, ITEMS = [], BY = new Map(), ORDER = [], BOARDS = [], SYNCED = {}, CLOUD = true;
-let B = null, page = 0, sel = null, held = null, tab = 'cards', hist = [], lastKey = '', lastT = 0;
+let B = null, page = 0, sel = null, held = null, moving = false, tab = 'cards', hist = [], lastKey = '', lastT = 0;
 const FL = {q:'', group:'', idol:'', prio:false, n:120};
 
 let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
@@ -152,7 +152,7 @@ const blank = d => ({id:uid(), d, col:0, tf:'', title:'My Wishlist', sub:'photoc
 const srcOf = (b, x) => x.c.startsWith('x:') ? b.extra.find(e => e.id === x.c)?.p : BY.get(x.c)?.photo;
 function slotView(b){ return x => {
   const it = x.c.startsWith('x:') ? null : BY.get(x.c), t = x.t || {};
-  return {url:photo(srcOf(b, x)), era:t.era ?? it?.title ?? '', name:t.name ?? (it ? itemName(it) : ''), mem:t.mem ?? it?.idol ?? '', mark:x.m ?? (it ? autoMark(it) : '')};
+  return {url:photo(srcOf(b, x)), era:t.era ?? it?.title ?? '', name:t.name ?? (it ? itemName(it) : ''), mem:t.mem ?? it?.idol ?? '', mark:x.m ?? (it ? autoMark(it) : ''), pos:x.p};
 }; }
 const svgOf = (b, p, o = {}) => render(b, p, {slot:slotView(b), pic:photo(b.pic), ...o});
 const secs = () => B.pages[page].secs;
@@ -192,7 +192,7 @@ function pickDesign(){
 
 /* ---------- editor ---------- */
 function open(b){
-  B = b; page = 0; sel = held = null; tab = 'cards'; hist = []; lastKey = ''; show('ed'); $('#panel').classList.remove('min'); $('#stage').classList.remove('z');
+  B = b; page = 0; sel = held = null; moving = false; tab = 'cards'; hist = []; lastKey = ''; show('ed'); $('#panel').classList.remove('min'); $('#stage').classList.remove('z');
   $('#ed>header').innerHTML = `<button class="ico" id="bk" aria-label="Voltar">${ico('back')}</button><div class="g" style="flex:1"><b id="tt" style="display:block"></b><span class="mut" id="sv">Salvo</span></div>
     <button class="ico" id="un" aria-label="Desfazer" disabled>${ico('undo')}</button><button class="ico" id="zm" aria-label="Aproximar">${ico('zoom')}</button><button class="pri" id="dl">Baixar</button>`;
   $('#bk').onclick = () => { flush(); home(); };
@@ -207,18 +207,19 @@ function mut(key, fn){   // every change goes through here: undo + save
   fn(); B.up = Math.max(now, (B.up || 0) + 1); saved('Salvando…'); stage(); schedule();
 }
 function undo(){
-  if(!hist.length) return; const o = JSON.parse(hist.pop()), ix = BOARDS.indexOf(B); o.up = Math.max(Date.now(), B.up + 1); BOARDS[ix] = B = o; page = Math.min(page, B.pages.length - 1); sel = held = null; lastKey = '';
+  if(!hist.length) return; const o = JSON.parse(hist.pop()), ix = BOARDS.indexOf(B); o.up = Math.max(Date.now(), B.up + 1); BOARDS[ix] = B = o; page = Math.min(page, B.pages.length - 1); sel = held = null; moving = false; lastKey = '';
   saved('Salvando…'); stage(); panel(); schedule();
 }
 $('#stage').onclick = e => {
   const pg = e.target.closest('[data-pg]'); if(pg){ page = +pg.dataset.pg; sel = null; stage(); panel(); return; }
   const k = e.target.closest('[data-s]')?.dataset.s;
-  if(!k){ sel = held = null; stage(); if(tab === 'cards') panel(); return; }
+  if(!k){ sel = held = null; moving = false; stage(); if(tab === 'cards') panel(); return; }
+  if(moving && !sel) moving = false;
   if(held){ const c = held; held = null; sel = null; mut('', () => setSlot(k, {c})); }
   else if(sel === k){ sel = null; if(slotAt(k)) mut('', () => setSlot(k, null)); }   // second tap on a card takes it out
-  else if(sel && slotAt(sel)){ const from = sel; sel = null; mut('', () => { const a = slotAt(from), b = slotAt(k); setSlot(k, a); setSlot(from, b); }); }
+  else if(moving && sel && slotAt(sel)){ const from = sel; sel = null; mut('', () => { const a = slotAt(from), b = slotAt(k); setSlot(k, a); setSlot(from, b); }); }
   else sel = k;
-  if(sel && tab !== 'cards') tab = 'cards'; if(sel) $('#panel').classList.remove('min');
+  moving = false; if(sel && tab !== 'cards') tab = 'cards'; if(sel) $('#panel').classList.remove('min');
   stage(); panel();
 };
 function takeOut(c){ mut('', () => B.pages.forEach(p => p.secs.forEach(s => s.slots.forEach((x, i) => { if(x && x.c === c) s.slots[i] = null; })))); sel = held = null; stage(); panel(); }
@@ -234,7 +235,7 @@ function place(c){   // tap a card to put it in, tap it again to take it out
 }
 
 /* ---------- panel ---------- */
-const TABS = {cards:'Cards', slots:'Vagas', text:'Textos', color:'Cores', look:'Design'};
+const TABS = {cards:'Cards', slots:'Vagas', tags:'Etiquetas', text:'Textos', color:'Cores', look:'Design'};
 $('#tabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if(!t) return; const p = $('#panel'); if(t === tab && !p.classList.contains('min')) p.classList.add('min'); else p.classList.remove('min'); if(t !== tab){ tab = t; panel(true); } else panel(); };
 function panel(top){
   $('#tabs').innerHTML = Object.entries(TABS).map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('');
@@ -250,12 +251,14 @@ const opts = (list, cur, all) => `<option value="">${all}</option>` + list.map(v
 const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y));
 const PAL = ['#ffffff','#38212C','#000000','#C93B72','#ee5fa0','#dd4f65','#ea8656','#c9961a','#43a383','#4a97d1','#25306b','#8f66cc','#5a3a28'];
 const swatches = (key, title) => `<div><h3>${title}</h3><div class="sw"><button class="def ${B[key] ? '' : 'on'}" data-k="${key}" data-v="">Do design</button>${PAL.map(c => `<button data-k="${key}" data-v="${c}" class="${B[key] === c ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="pick" title="Outra cor"><input type="color" data-ck="${key}" value="${/^#[0-9a-f]{6}$/i.test(B[key] || '') ? B[key] : '#C93B72'}" aria-label="Outra cor"></label></div></div>`;
+const tagIcon = (m, n = lab(B, m + 'i')) => `<svg class="i thin" viewBox="0 0 24 24" aria-hidden="true">${LICON[n] || ''}</svg>`;
+const spots = cur => `<div class="spots">${Object.entries(LPOS).map(([k, v]) => `<button type="button" data-ps="${k}" class="${cur === k ? 'on' : ''}" title="${v[2]}" aria-label="${v[2]}" aria-pressed="${cur === k}"><i></i></button>`).join('')}</div>`;
 const P = {
   cards(){
     const s = sel && slotAt(sel), w = wishes(), m = s ? slotView(B)(s).mark : '', n = filtered().length;
-    const acts = s ? `<button data-a="rm">Tirar</button><button data-a="txt">Editar texto</button>${B.leg ? Object.entries(MARKS).map(([k, t]) => `<button data-m="${k}" class="${m === k ? 'on' : ''}">${t}</button>`).join('') : ''}`
+    const acts = s ? `<button data-a="move" class="${moving ? 'on' : ''}">Mudar de lugar</button><button data-a="txt">Texto</button>${B.leg ? '<button data-a="pos">Posição do ícone</button>' : ''}${s.m !== undefined && !s.c.startsWith('x:') ? '<button data-a="auto">Etiqueta do Binder</button>' : ''}<button data-a="rm">Tirar</button>`
       : `<button data-a="fill" class="pri">Preencher vagas</button><button data-a="album">Montar por álbum</button><label class="pick">+ Foto<input type="file" accept="image/*" id="xf" aria-label="Adicionar uma foto só nesta wishlist"></label><button data-a="clear">Esvaziar</button>`;
-    return `<div class="acts">${acts}</div>${s ? '<p class="mut">Toque de novo no card para tirar, em outra vaga para trocar de lugar, ou em um card abaixo para substituir.</p>' : sel ? '<p class="mut">Escolha o card desta vaga.</p>' : '<p class="mut">Toque em um card para colocar. Toque de novo para tirar.</p>'}
+    return `${s ? `<div class="marks">${Object.entries(MARKS).map(([k, t]) => `<button data-m="${k}" class="${B.leg && m === k ? 'on' : ''}">${tagIcon(k)}${t}</button>`).join('')}<button data-m="" class="${!B.leg || !m ? 'on' : ''}">${ico('none')}Nenhuma</button></div>` : ''}<div class="acts">${acts}</div>${s ? `<p class="mut">${moving ? 'Agora toque na vaga para onde ele vai.' : 'Escolha a etiqueta. Toque de novo no card para tirar, ou em um card abaixo para substituir.'}</p>` : sel ? '<p class="mut">Escolha o card desta vaga.</p>' : '<p class="mut">Toque em um card para colocar. Toque de novo para tirar.</p>'}
       <input type="search" id="fq" placeholder="Buscar na wishlist" aria-label="Buscar na wishlist" value="${esc(FL.q)}">
       <div class="row"><select id="fg" class="g" aria-label="Grupo">${opts(uniq(w.map(i => i.group)), FL.group, 'Grupos')}</select><select id="fi" class="g" aria-label="Idol">${opts(uniq(w.filter(i => !FL.group || i.group === FL.group).map(i => i.idol)), FL.idol, 'Idols')}</select><button id="fp" class="${FL.prio ? 'on' : ''}" aria-pressed="${FL.prio}">Prio</button></div>
       <div class="tray">${trayHtml()}</div>${!w.length ? '<p class="mut">Sua wishlist no Binder está vazia. Adicione cards lá ou use “+ Foto”.</p>' : !n ? '<p class="mut">Nenhum card com esse filtro.</p>' : n > FL.n ? '<button id="more">Mostrar mais</button>' : ''}`;
@@ -268,11 +271,22 @@ const P = {
       <label class="f">Colunas<select id="co"><option value="0">Automático</option>${Array.from({length:12}, (_, i) => i + 3).map(n => `<option value="${n}" ${B.cols === n ? 'selected' : ''}>${n} colunas</option>`).join('')}</select></label>
       <label class="f">Tamanho das vagas<input type="range" id="cs" min=".55" max="1" step=".05" value="${B.cs}"></label>`;
   },
+  tags(){
+    const seg = (key, list) => `<div class="seg">${list.map(([v, t]) => `<button data-lk="${key}" data-lv="${v}" class="${String(lab(B, key)) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    return `<label class="chk"><input type="checkbox" data-b="leg" ${B.leg ? 'checked' : ''}>Mostrar etiquetas e legenda</label>
+      <p class="mut">Vêm do Binder sozinhas. Para mudar uma, toque no card no template.</p>
+      ${Object.entries(MARKS).map(([m, t]) => `<div><h3>${t}</h3><div class="icons">${LSET[m].map(([n, l]) => `<button data-lk="${m}i" data-lv="${n}" class="${lab(B, m + 'i') === n ? 'on' : ''}" title="${l}" aria-label="${t}: ${l}">${tagIcon(m, n)}</button>`).join('')}</div></div>`).join('')}
+      <div><h3>Posição no card</h3>${spots(lab(B, 'lp'))}</div>
+      <div><h3>Bolinha</h3>${seg('lb', [['claro', 'Clarinha'], ['branco', 'Branca'], ['cheio', 'Cheia'], ['nada', 'Só o ícone']])}</div>
+      <div><h3>Cores</h3>${seg('lc', [[false, 'Do template'], [true, 'Do Binder']])}</div>
+      <div><h3>Linha</h3>${seg('lw', [[1.1, 'Bem fininha'], [1.4, 'Fina']])}</div>
+      ${['ti', 'ci', 'pi'].some(k => lab(B, k) === 'heart') ? `<div><h3>Coração</h3>${seg('lf', [[false, 'Contorno'], [true, 'Preenchido']])}</div>` : ''}`;
+  },
   text(){
     const d = design(B), ch = (k, t) => `<label class="chk"><input type="checkbox" data-b="${k}" ${B[k] ? 'checked' : ''}>${t}</label>`;
     return `<label class="f">Título<input id="ti" value="${esc(B.title)}" maxlength="40"></label><label class="f">Subtítulo<input id="su" value="${esc(B.sub)}" maxlength="40"></label>
       ${d.av ? `<div><h3>Foto do idol</h3><div class="row"><label class="pick g">${B.pic ? 'Trocar foto' : 'Escolher foto'}<input type="file" accept="image/*" id="pf"></label>${B.pic ? '<button data-a="nopic">Remover</button>' : ''}</div></div>` : ''}
-      <div><h3>Em cada card</h3>${ch('era', 'Era em cima')}${ch('mem', 'Nome do membro embaixo')}${ch('cap', 'Nome do photocard embaixo')}${ch('leg', 'Legenda e corações (tenho, a caminho, prio)')}</div>
+      <div><h3>Em cada card</h3>${ch('era', 'Era em cima')}${ch('mem', 'Nome do membro embaixo')}${ch('cap', 'Nome do photocard embaixo')}</div>
       <label class="f">Tamanho dos textos<input type="range" id="ts" min=".7" max="1.6" step=".05" value="${B.ts}"></label>
       <div><h3>Fonte do título</h3><div class="fonts">${TF.map(([v, n]) => `<button data-f="${v}" aria-label="${n}" class="${v === (B.tf || d.tf) ? 'on' : ''}" style='font:${F[v].replace('1px', (/pin|gv|par/.test(v) ? 26 : 21) + 'px')}'>${esc(B.title || n)}</button>`).join('')}</div></div>`;
   },
@@ -306,7 +320,9 @@ $('#pc').onclick = e => {
   const t = e.target.closest('button'); if(!t) return; const s = t.dataset;
   if(t.id === 'fp'){ FL.prio = !FL.prio; return panel(); } if(t.id === 'more'){ FL.n += 120; return panel(); }
   if(s.c) return place(s.c);
-  if(s.m){ const x = slotAt(sel), cur = slotView(B)(x).mark; mut('', () => slotAt(sel).m = cur === s.m ? '' : s.m); return panel(); }
+  if('m' in s){ const k = sel; mut('', () => { slotAt(k).m = s.m; if(s.m) B.leg = true; }); sel = null; moving = false; stage(); return panel(); }   // labelled: ready for the next card
+  if(s.lk){ mut('', () => B[s.lk] = s.lk === 'lw' ? +s.lv : s.lk === 'lc' || s.lk === 'lf' ? s.lv === 'true' : s.lv); return panel(); }
+  if(s.ps){ mut('', () => B.lp = s.ps); return panel(); }
   if(s.f) { mut('', () => B.tf = s.f); return panel(); }
   if(s.col){ mut('', () => B.col = +s.col); return panel(); }
   if(s.k){ mut('', () => B[s.k] = s.v); return panel(); }
@@ -317,6 +333,12 @@ const total = p => p.secs.reduce((a, s) => a + s.slots.length, 0);
 const room = n => { if(total(B.pages[page]) + n > 150){ toast('Essa página já tem muitas vagas. Adicione outra página.'); return false; } return true; };
 const redo = (key, fn) => { mut(key, fn); sel = null; stage(); panel(); };
 const ACT = {
+  auto(){ mut('', () => delete slotAt(sel).m); panel(); },
+  move(){ moving = !moving; panel(); },
+  pos(){
+    const k = sel, cur = slotAt(k).p, d = dialog(`<div class="c"><h2>Posição neste card</h2>${spots(cur || lab(B, 'lp'))}<button data-same ${cur ? '' : 'disabled'}>Igual aos outros cards</button><button data-close>Cancelar</button></div>`);
+    d.querySelector('.c').onclick = e => { const b = e.target.closest('[data-ps],[data-same]'); if(!b) return; d.close(); mut('', () => { if(b.dataset.ps) slotAt(k).p = b.dataset.ps; else delete slotAt(k).p; }); panel(); };
+  },
   rm(){ const k = sel; mut('', () => setSlot(k, null)); panel(); },
   txt(){
     const k = sel, v = slotView(B)(slotAt(k)), d = dialog(`<form method="dialog"><h2>Texto deste card</h2><label class="f">Era<input name="era" value="${esc(v.era)}" maxlength="60"></label><label class="f">Membro<input name="mem" value="${esc(v.mem)}" maxlength="60"></label><label class="f">Photocard<input name="name" value="${esc(v.name)}" maxlength="60"></label><p class="mut">Muda só aqui, não no Binder. Escolha o que aparece na aba Textos.</p><div class="row"><button type="button" class="g" data-close>Cancelar</button><button class="g pri">Salvar</button></div></form>`);

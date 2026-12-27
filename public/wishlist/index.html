@@ -68,13 +68,19 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--p);flex:none}
 #stage [data-s]{cursor:pointer}
 #panel{display:grid;grid-template-rows:auto minmax(0,1fr);height:44dvh;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #panel.min{height:auto;grid-template-rows:auto}#panel.min #pc{display:none}
-#tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
-#tabs button{border:0;border-radius:0;padding:0;font-size:15px;color:var(--mut)}
+#tabs{display:grid;grid-template-columns:repeat(6,auto);border-bottom:1px solid var(--line)}
+#tabs button{border:0;border-radius:0;padding:0 2px;font-size:clamp(13px,3.7vw,15px);color:var(--mut)}
 #tabs button[aria-selected=true]{color:var(--pd);box-shadow:inset 0 -3px var(--p)}
 #pc{overflow:auto;padding:12px;display:grid;grid-auto-rows:max-content;gap:14px;align-content:start;overscroll-behavior:contain}
 #pc label.f{display:grid;gap:5px;font-weight:600;font-size:15px}
 #pc h3{font:600 15px Figtree,sans-serif;margin:0 0 7px}
 .acts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:2px 12px;min-height:50px}.acts>*{flex:none;font-size:15px}
+.marks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.marks button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;padding:4px 2px;font-size:13px}
+button svg.thin{stroke-width:1.4;width:26px;height:26px}
+.icons{display:flex;flex-wrap:wrap;gap:8px}.icons button{width:48px;height:48px;padding:0;display:grid;place-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{font-size:15px}
+.spots{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:44px 44px;justify-content:space-between;align-content:space-between;width:156px;height:226px;border:1px solid var(--line);border-radius:14px;padding:6px;background:var(--soft)}
+.spots button{padding:0;border:0;background:none;display:grid;place-items:center}.spots i{width:24px;height:24px;border-radius:50%;border:2px dashed var(--mut)}.spots button.on{background:none}.spots .on i{background:var(--p);border:0;width:30px;height:30px}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
 .tray button{padding:0;min-height:0;border-radius:8px;overflow:hidden;position:relative;aspect-ratio:1/1.55;border:0;background:var(--mid);font-size:12px;font-weight:400;line-height:1.2}
 .tray button img{width:100%;height:100%;object-fit:cover;display:block}

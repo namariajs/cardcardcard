@@ -112,7 +112,7 @@ function render(b,pi,o){
     if(b.era)g+=line(v.era,yy-L.fs*.45,d.cf2);
     let k=1.2;if(b.mem){g+=line(v.mem,yy+L.ch+L.fs*k,d.cf);k+=1.15}if(b.cap)g+=line(v.name,yy+L.ch+L.fs*k,b.mem?d.cf2:d.cf);
     if(b.leg&&MARKS[v.mark]){const q=L.cw*.14,mx=x+L.cw-q*1.15,my=yy+q*1.15;g+=`<circle cx="${mx}" cy="${my}" r="${q}" fill="#ffffff"/>`+markHeart(mx,my+q*.06,q*.62,v.mark,c)}}
-   if(o.edit){if(o.sel==key)g+=R(x-7,yy-7,L.cw+14,L.ch+14,'none',a+7,'stroke="#C93B72" stroke-width="9"');g+=`<rect data-s="${key}" x="${x-d.gap/2}" y="${yy-L.top}" width="${L.cw+d.gap}" height="${L.rh}" fill="transparent"/>`}}
+   if(o.edit){if(o.sel==key)g+=R(x-7,yy-7,L.cw+14,L.ch+14,'none',a+7,'stroke="#C93B72" stroke-width="9"')+(v?`<circle cx="${x+L.cw/2}" cy="${yy+L.ch/2}" r="${L.cw*.27}" fill="#C93B72"/><path d="M${x+L.cw*.4} ${yy+L.ch/2-L.cw*.1}l${L.cw*.2} ${L.cw*.2}m0 ${-L.cw*.2}l${-L.cw*.2} ${L.cw*.2}" stroke="#ffffff" stroke-width="${L.cw*.055}" stroke-linecap="round" fill="none"/>`:'');g+=`<rect data-s="${key}" x="${x-d.gap/2}" y="${yy-L.top}" width="${L.cw+d.gap}" height="${L.rh}" fill="transparent"/>`}}
   y+=rows*L.rh+34});
  if(b.leg){const ly=H-d.foot-28,z=32;let w=0;const it=Object.entries(MARKS).map(([k,t])=>{cx.font=F[d.lf].replace('1px',z+'px');const q=cx.measureText(t).width+36;const r=[k,t,w];w+=q+58;return r});w-=58;const sx=540-w/2+22;it.forEach(([k,t,q])=>{g+=markHeart(sx+q,ly-10,22,k,c)+T(sx+q+36,ly,t,z,d.lf,c[2],'start')})}
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title)}, ${n} vagas">${g}</svg>`}

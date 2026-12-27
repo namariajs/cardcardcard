@@ -86,7 +86,53 @@ function bestLayout(d,b,secs){
  if(b.cols)return layout(d,b,secs,b.cols);
  let r,m=1e9;for(let c=3;c<=10;c++){const l=layout(d,b,secs,c),k=Math.abs(l.H-1750)+Math.max(0,l.H-1920)*2+Math.min(l.e,12)*45;if(k<m){m=k;r=l}}return r}
 function clip(s,f,max,size){let z=Math.max(size*.85,fit(s,f,max,size));if(fit(s,f,max,z)<z-.01){let t=s;while(t.length>1&&fit(t+'…',f,max,z)<z-.01)t=t.slice(0,-1);s=t.trimEnd()+'…'}return[s,z]}
-const markHeart=(x,y,r,m,c)=>heart(x,y,r,`fill="${m=='t'?c[2]:m=='c'?c[3]:'#fff'}" stroke="${c[2]}" stroke-width="1.8"`);
+/* ---------- labels: Tenho / A caminho / Prio. Line icons (Lucide, same family as Binder) on a 24 x 24 grid ---------- */
+const LICON={
+ "check":"<path d=\"M20 6 9 17l-5-5\"/>",
+ "circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m16 9-5.5 5.5L8 12\"/>",
+ "package-check":"<path d=\"M12 22V12\"/> <path d=\"m16 17 2 2 4-4\"/> <path d=\"M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753\"/> <path d=\"M3.29 7 12 12l8.71-5\"/> <path d=\"m7.5 4.27 8.997 5.148\"/>",
+ "house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+ "book-heart":"<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/> <path d=\"M8.62 9.8A2.25 2.25 0 1 1 12 6.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z\"/>",
+ "truck":"<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/> <path d=\"M15 18H9\"/> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/> <circle cx=\"17\" cy=\"18\" r=\"2\"/> <circle cx=\"7\" cy=\"18\" r=\"2\"/>",
+ "plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\"/>",
+ "send":"<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\"/> <path d=\"M20.7 3.3 9.34 14.66\"/>",
+ "mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/> <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>",
+ "mailbox":"<path d=\"M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4z\"/> <polyline points=\"15,9 18,9 18,11\"/> <path d=\"M6.5 5C9 5 11 7 11 9.5V17a2 2 0 0 1-2 2\"/> <line x1=\"6\" x2=\"7\" y1=\"10\" y2=\"10\"/>",
+ "heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>",
+ "h-two":"<path d=\"M2 7.77a3.85 3.85 0 0 1 6.71 -2.57a0.39 0.39 0 0 0 0.57 0A3.84 3.84 0 0 1 16 7.77c0 1.6 -1.05 2.8 -2.1 3.85l-3.84 3.72a1.4 1.4 0 0 1 -2.1 0.01L4.1 11.62c-1.05 -1.05 -2.1 -2.24 -2.1 -3.85\"/> <path d=\"M14 17.04a2.2 2.2 0 0 1 3.84 -1.47a0.22 0.22 0 0 0 0.33 0A2.2 2.2 0 0 1 22 17.04c0 0.92 -0.6 1.6 -1.2 2.2l-2.2 2.13a0.8 0.8 0 0 1 -1.2 0.01L15.2 19.24c-0.6 -0.6 -1.2 -1.28 -1.2 -2.2\"/>",
+ "cherry":"<path d=\"M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3\"/> <path d=\"M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3\"/> <path d=\"M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12\"/> <path d=\"M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7\"/>",
+ "h-three":"<path d=\"M7.25 5.62a2.61 2.61 0 0 1 4.56 -1.75 0.27 0.27 0 0 0 0.39 0A2.61 2.61 0 0 1 16.75 5.62c0 1.09 -0.71 1.90 -1.42 2.61l-2.61 2.52a0.95 0.95 0 0 1 -1.42 0.01L8.68 8.23c-0.71 -0.71 -1.42 -1.52 -1.42 -2.61Z\"/> <path d=\"M2.05 15.57a2.34 2.34 0 0 1 4.08 -1.56 0.24 0.24 0 0 0 0.35 0A2.33 2.33 0 0 1 10.55 15.57c0 0.97 -0.64 1.70 -1.27 2.34l-2.33 2.26a0.85 0.85 0 0 1 -1.27 0.01L3.32 17.91c-0.64 -0.64 -1.27 -1.36 -1.27 -2.34Z\"/> <path d=\"M13.45 15.57a2.34 2.34 0 0 1 4.08 -1.56 0.24 0.24 0 0 0 0.35 0A2.33 2.33 0 0 1 21.95 15.57c0 0.97 -0.64 1.70 -1.27 2.34l-2.33 2.26a0.85 0.85 0 0 1 -1.27 0.01L14.72 17.91c-0.64 -0.64 -1.27 -1.36 -1.27 -2.34Z\"/>",
+ "h-arrow":"<path d=\"M4.50 10.22a4.12 4.12 0 0 1 7.19 -2.76 0.42 0.42 0 0 0 0.61 0A4.12 4.12 0 0 1 19.50 10.22c0 1.72 -1.12 3.00 -2.25 4.12l-4.12 3.98a1.50 1.50 0 0 1 -2.25 0.01L6.75 14.35c-1.12 -1.12 -2.25 -2.40 -2.25 -4.12Z\"/> <path d=\"M2 21.500l4.500-4.200M2 18.300v3.200h3.200M17.200 7.200L22 2.700M18.800 2.500H22.200V5.900\"/>",
+ "bow":"<path d=\"M10 10.300C7.500 6.500 2.500 5.500 2.500 10S7.500 14.500 10 11.700\"/> <path d=\"M14 10.300C16.500 6.500 21.500 5.500 21.500 10S16.500 14.500 14 11.700\"/> <circle cx=\"12\" cy=\"11\" r=\"2.200\"/> <path d=\"M10.700 12.900L7.500 19M13.300 12.900L16.500 19\"/>",
+ "berry":"<path d=\"M12 21.500C7.500 19.500 3.800 14 4.300 10 4.700 7 8 6.300 12 7.300 16 6.300 19.300 7 19.700 10 20.200 14 16.500 19.500 12 21.500Z\"/> <path d=\"M8 3.800L12 7.300 16 3.800M12 7.300V2.500M9 11.500v.01M15 11.500v.01M12 14v.01M9.800 16.800v.01M14.200 16.800v.01\"/>",
+ "h-mail":"<rect x=\"2\" y=\"4.500\" width=\"20\" height=\"15.500\" rx=\"2\"/> <path d=\"M2.500 6L9 11.200M21.500 6L15 11.200\"/> <path d=\"M8.50 12.18a1.92 1.92 0 0 1 3.36 -1.29 0.20 0.20 0 0 0 0.29 0A1.92 1.92 0 0 1 15.50 12.18c0 0.80 -0.52 1.40 -1.05 1.92l-1.92 1.86a0.70 0.70 0 0 1 -1.05 0.01L9.55 14.11c-0.52 -0.52 -1.05 -1.12 -1.05 -1.92Z\"/>",
+ "apple":"<path d=\"M12 6.528V3a1 1 0 0 1 1-1\"/> <path d=\"M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21\"/>",
+ "grape":"<path d=\"M22 5V2l-5.89 5.89\"/> <circle cx=\"16.6\" cy=\"15.89\" r=\"3\"/> <circle cx=\"8.11\" cy=\"7.4\" r=\"3\"/> <circle cx=\"12.35\" cy=\"11.65\" r=\"3\"/> <circle cx=\"13.91\" cy=\"5.85\" r=\"3\"/> <circle cx=\"18.15\" cy=\"10.09\" r=\"3\"/> <circle cx=\"6.56\" cy=\"13.2\" r=\"3\"/> <circle cx=\"10.8\" cy=\"17.44\" r=\"3\"/> <circle cx=\"5\" cy=\"19\" r=\"3\"/>",
+ "citrus":"<path d=\"M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z\"/> <path d=\"M19.65 15.66A8 8 0 0 1 8.35 4.34\"/> <path d=\"m14 10-5.5 5.5\"/> <path d=\"M14 17.85V10H6.15\"/>",
+ "ice-cream-cone":"<path d=\"m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11\"/> <path d=\"M17 7A5 5 0 0 0 7 7\"/> <path d=\"M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4\"/>",
+ "lollipop":"<circle cx=\"11\" cy=\"11\" r=\"8\"/> <path d=\"m21 21-4.3-4.3\"/> <path d=\"M11 11a2 2 0 0 0 4 0 4 4 0 0 0-8 0 6 6 0 0 0 12 0\"/>",
+ "candy":"<path d=\"M10 7v10.9\"/> <path d=\"M14 6.1V17\"/> <path d=\"M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4\"/> <path d=\"M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07\"/> <path d=\"M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4\"/>",
+ "cookie":"<path d=\"M11 17h.01\"/> <path d=\"M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2\"/> <path d=\"M12 12h.01\"/> <path d=\"M16 16h.01\"/> <path d=\"M16 3h.01\"/> <path d=\"M21 4h.01\"/> <path d=\"M21 8h.01\"/> <path d=\"M7 14h.01\"/> <path d=\"M9 8h.01\"/>",
+ "donut":"<path d=\"M20.5 10a2.5 2.5 0 0 1-2.4-3H18a2.95 2.95 0 0 1-2.6-4.4 10 10 0 1 0 6.3 7.1c-.3.2-.8.3-1.2.3\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+ "cake-slice":"<path d=\"M16 13H3\"/> <path d=\"M16 17H3\"/> <path d=\"m7.2 7.9-3.388 2.5A2 2 0 0 0 3 12.01V20a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8.654c0-2-2.44-6.026-6.44-8.026a1 1 0 0 0-1.082.057L10.4 5.6\"/> <circle cx=\"9\" cy=\"7\" r=\"2\"/>",
+ "rose":"<path d=\"M17 10h-1a4 4 0 1 1 4-4v.534\"/> <path d=\"M17 6h1a4 4 0 0 1 1.42 7.74l-2.29.87a6 6 0 0 1-5.339-10.68l2.069-1.31\"/> <path d=\"M4.5 17c2.8-.5 4.4 0 5.5.8s1.8 2.2 2.3 3.7c-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2\"/> <path d=\"M9.77 12C4 15 2 22 2 22\"/> <circle cx=\"17\" cy=\"8\" r=\"2\"/>",
+ "rabbit":"<path d=\"M13 16a3 3 0 0 1 2.24 5\"/> <path d=\"M18 12h.01\"/> <path d=\"M18 21h-8a4 4 0 0 1-4-4 7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3\"/> <path d=\"M20 8.54V4a2 2 0 1 0-4 0v3\"/> <path d=\"M7.612 12.524a3 3 0 1 0-1.6 4.3\"/>",
+ "cat":"<path d=\"M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5\"/> <path d=\"M8 14v.5\"/> <path d=\"M16 14v.5\"/> <path d=\"M11.25 16.25h1.5L12 17z\"/>",
+ "music-2":"<path d=\"m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18\"/> <circle cx=\"9\" cy=\"18\" r=\"4\"/>",
+ "cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9\"/>",
+ "feather":"<path d=\"M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z\"/> <path d=\"M16 8 2 22\"/> <path d=\"M17.488 15H9\"/>"
+};
+const LSET={"t": [["check", "Check"], ["circle-check", "Check no círculo"], ["package-check", "Pacote com check"], ["house", "Casa"], ["book-heart", "Álbum"]], "c": [["truck", "Caminhão"], ["plane", "Avião"], ["send", "Aviãozinho de papel"], ["mail", "Cartinha"], ["mailbox", "Caixa de correio"]], "p": [["heart", "Coração"], ["h-two", "Dois corações"], ["cherry", "Cereja"], ["h-three", "Três corações"], ["h-arrow", "Coração com flecha"], ["bow", "Lacinho"], ["berry", "Morango"], ["h-mail", "Cartinha com coração"], ["apple", "Maçã"], ["grape", "Uva"], ["citrus", "Laranja"], ["ice-cream-cone", "Sorvete"], ["lollipop", "Pirulito"], ["candy", "Bala"], ["cookie", "Cookie"], ["donut", "Donut"], ["cake-slice", "Fatia de bolo"], ["rose", "Rosa"], ["rabbit", "Coelho"], ["cat", "Gatinho"], ["music-2", "Nota musical"], ["cloud", "Nuvem"], ["feather", "Pena"]]};
+const LPOS={tl:[.2,0,'Em cima, à esquerda'],tc:[.5,0,'Em cima, no meio'],tr:[.8,0,'Em cima, à direita'],bl:[.2,1,'Embaixo, à esquerda'],bc:[.5,1,'Embaixo, no meio'],br:[.8,1,'Embaixo, à direita']};
+const LDEF={ti:'house',ci:'plane',pi:'bow',lb:'claro',lp:'br',lw:1.1,lf:false,lc:false};   // defaults chosen by the owner
+const lab=(b,k)=>b[k]??LDEF[k];
+const hex6=h=>h.length==4?'#'+[...h.slice(1)].map(q=>q+q).join(''):h;
+const lumi=h=>[1,3,5].reduce((a,i,k)=>a+parseInt(h.substr(i,2),16)*[.3,.59,.11][k],0);
+function markIcon(b,m,x,y,r,c,legend){
+ const own=lab(b,'lc'),main=own?{t:'#25734f',c:'#6244bd',p:'#e8457a'}[m]:lumi(hex6(c[1]))<170?hex6(c[1]):hex6(c[2]),light=own?{t:'#e3f6ec',c:'#efeafc',p:'#fde8f0'}[m]:hex6(c[3]);
+ let st=lab(b,'lb');if(legend&&st=='branco'){st='nada';r*=.85}   // a white circle would vanish on the white panel
+ const n=lab(b,m+'i'),bg={branco:'#ffffff',claro:light,cheio:main}[st],ink=st=='cheio'?'#ffffff':main,k=r/(bg?17.5:12.5),solid=n=='heart'&&lab(b,'lf');
+ return`<g transform="translate(${x} ${y})">${bg?`<circle cx="0" cy="0" r="${r}" fill="${bg}"/>`:''}<g transform="scale(${k}) translate(-12 ${n=='heart'?-12.4:-12})" fill="${solid?ink:'none'}" stroke="${ink}" stroke-width="${solid?.8:lab(b,'lw')}" stroke-linecap="round" stroke-linejoin="round">${LICON[n]||LICON.heart}</g></g>`}
 
 /* b = wishlist, pi = page, o = {edit, sel, slot(ref) -> {url, era, name, mem, mark}, pic} */
 let rid=0;
@@ -111,10 +157,10 @@ function render(b,pi,o){
     const line=(t,yl,f)=>{if(!t)return'';const[q,z]=clip(String(t),f,L.cw,L.fs);return T(tx,yl,q,z,f,tc,ta)};
     if(b.era)g+=line(v.era,yy-L.fs*.45,d.cf2);
     let k=1.2;if(b.mem){g+=line(v.mem,yy+L.ch+L.fs*k,d.cf);k+=1.15}if(b.cap)g+=line(v.name,yy+L.ch+L.fs*k,b.mem?d.cf2:d.cf);
-    if(b.leg&&MARKS[v.mark]){const q=L.cw*.14,mx=x+L.cw-q*1.15,my=yy+q*1.15;g+=`<circle cx="${mx}" cy="${my}" r="${q}" fill="#ffffff"/>`+markHeart(mx,my+q*.06,q*.62,v.mark,c)}}
+    if(b.leg&&MARKS[v.mark]){const[px,py]=LPOS[v.pos]||LPOS[lab(b,'lp')];g+=markIcon(b,v.mark,x+L.cw*px,yy+(py?L.ch-L.cw*.2:L.cw*.2),L.cw*.145,c)}}
    if(o.edit){if(o.sel==key)g+=R(x-7,yy-7,L.cw+14,L.ch+14,'none',a+7,'stroke="#C93B72" stroke-width="9"')+(v?`<circle cx="${x+L.cw/2}" cy="${yy+L.ch/2}" r="${L.cw*.27}" fill="#C93B72"/><path d="M${x+L.cw*.4} ${yy+L.ch/2-L.cw*.1}l${L.cw*.2} ${L.cw*.2}m0 ${-L.cw*.2}l${-L.cw*.2} ${L.cw*.2}" stroke="#ffffff" stroke-width="${L.cw*.055}" stroke-linecap="round" fill="none"/>`:'');g+=`<rect data-s="${key}" x="${x-d.gap/2}" y="${yy-L.top}" width="${L.cw+d.gap}" height="${L.rh}" fill="transparent"/>`}}
   y+=rows*L.rh+34});
- if(b.leg){const ly=H-d.foot-28,z=32;let w=0;const it=Object.entries(MARKS).map(([k,t])=>{cx.font=F[d.lf].replace('1px',z+'px');const q=cx.measureText(t).width+36;const r=[k,t,w];w+=q+58;return r});w-=58;const sx=540-w/2+22;it.forEach(([k,t,q])=>{g+=markHeart(sx+q,ly-10,22,k,c)+T(sx+q+36,ly,t,z,d.lf,c[2],'start')})}
+ if(b.leg){const ly=H-d.foot-28,z=32;let w=0;const it=Object.entries(MARKS).map(([k,t])=>{cx.font=F[d.lf].replace('1px',z+'px');const q=cx.measureText(t).width+36;const r=[k,t,w];w+=q+58;return r});w-=58;const sx=540-w/2+22;it.forEach(([k,t,q])=>{g+=markIcon(b,k,sx+q,ly-10,22,c,1)+T(sx+q+36,ly,t,z,d.lf,c[2],'start')})}
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title)}, ${n} vagas">${g}</svg>`}
 
 /* ---------- image export: draws the same SVG on a canvas (works on iPhone, where SVG images lose fonts and photos) ---------- */
@@ -129,6 +175,8 @@ async function toCanvas(svg){
  const N=(e,a)=>+(e.getAttribute(a)||0);
  const path=e=>{const p=new Path2D();switch(e.tagName){
   case'path':return new Path2D(e.getAttribute('d'));
+  case'line':p.moveTo(N(e,'x1'),N(e,'y1'));p.lineTo(N(e,'x2'),N(e,'y2'));return p;
+  case'polyline':(e.getAttribute('points').match(/-?[\d.]+/g)||[]).forEach((v,i,a)=>{if(i%2)p.lineTo(+a[i-1],+v)});return p;
   case'circle':p.arc(N(e,'cx'),N(e,'cy'),N(e,'r'),0,7);return p;
   case'ellipse':p.ellipse(N(e,'cx'),N(e,'cy'),N(e,'rx'),N(e,'ry'),0,0,7);return p;
   case'rect':{const a=N(e,'x'),b=N(e,'y'),c=N(e,'width'),d=N(e,'height'),r=Math.max(0,Math.min(N(e,'rx'),c/2,d/2));p.moveTo(a+r,b);p.arcTo(a+c,b,a+c,b+d,r);p.arcTo(a+c,b+d,a,b+d,r);p.arcTo(a,b+d,a,b,r);p.arcTo(a,b,a+c,b,r);p.closePath();return p}}};

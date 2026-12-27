@@ -36,7 +36,7 @@ export default function StatsBar({ onFilterByCeg, onGoToItems }) {
           <>
             <div className="stat"><div className="stat-label">Valor Pendente</div><div className="stat-value">{fmt(s.pendingValue)}</div></div>
             <div className="stat"><div className="stat-label">Confirmado</div><div className="stat-value">{fmt(s.confirmedValue)}</div></div>
-            <div className="stat"><div className="stat-label">Atrasado</div><div className="stat-value" style={{ color: '#8A3412' }}>{fmt(s.lateValue)}</div></div>
+            <div className="stat"><div className="stat-label">Atrasado</div><div className="stat-value" style={{ color: '#8C1F47' }}>{fmt(s.lateValue)}</div></div>
           </>
         )}
         <div className="stat" title="Quantidade de @ diferentes com itens reivindicados — não é o mesmo total do Cadastro, que só conta joiners formalmente cadastrados.">

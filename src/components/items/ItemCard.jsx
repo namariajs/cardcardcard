@@ -27,7 +27,7 @@ export default function ItemCard({ item, showJoinerBadge, unclaimedView, onEdit,
         {unlocked && <div className="item-id mono">{item.id}</div>}
         {showJoinerBadge && (
           item.unclaimed
-            ? <div className="item-status-available">Disponível</div>
+            ? <div className="item-joiner-line"><span className="item-status-available">Disponível</span></div>
             : <div className="item-joiner-line"><span className="item-joiner">{item.joiner}{knownUnregistered && <> <TriangleAlert className="ic" aria-hidden="true" /></>}</span></div>
         )}
         {showJoinerBadge && !item.unclaimed && regMatch && (
